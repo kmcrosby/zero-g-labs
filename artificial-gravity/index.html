@@ -29,7 +29,7 @@ button[aria-pressed=true]{background:var(--sel);border-color:var(--water);box-sh
 <main>
 <p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
 <h1>Artificial Gravity Lab</h1>
-<p class="sub">The Project Hail Mary Challenge asked classrooms to design a spacecraft that spins to make its own gravity: a crew module and a propulsion module joined by a tether, turning about their balance point. Four winning designs flew on a zero-g research flight. Design your own here, then see how theirs did.</p>
+<p class="sub">The Project Hail Mary Challenge asked student teams to design a spacecraft that produces artificial gravity by rotation: a crew module and a propulsion module joined by a tether, rotating about their common center of mass. Four winning designs flew on a parabolic flight on 20 November 2026.</p>
 <style>
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{font-weight:600}
 .lab{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
@@ -95,85 +95,95 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
 .team p{font-size:.9rem}
 .fig{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;display:block;margin-top:8px}
 .vidw{max-width:230px}.vidw video{width:100%;display:block;border-radius:10px;background:#000}
-</style><div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="design">Design a ship</button><button data-v="teams">Four designs</button><button data-v="flight">Flight data</button><button data-v="further">Go further</button></div>
+.ph{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);font-size:.9rem}
+</style><div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="design">Simulator</button><button data-v="teams">Designs</button><button data-v="flight">Flight results</button><button data-v="further">Further exploration</button></div>
 
 <!-- ================= design ================= -->
 <div id="v-design">
 <div class="lab">
  <div>
   <div class="stage">
-   <div class="read"><div><b id="rG">&nbsp;</b><span>gravity felt in the crew module</span></div><div><b id="rP">&nbsp;</b><span>gravity felt in the propulsion module</span></div><div><b id="rX">&nbsp;</b><span id="rXl">pull in the tether</span></div></div>
+   <div class="read"><div><b id="rG">&nbsp;</b><span>radial acceleration, crew module</span></div><div><b id="rP">&nbsp;</b><span>radial acceleration, propulsion module</span></div><div><b id="rX">&nbsp;</b><span id="rXl">tether tension</span></div></div>
    <div class="simrow">
-    <div><h2>The ship, seen along its spin axis</h2><canvas id="ship" role="img" aria-label="Two modules joined by a tether, turning about their balance point" style="width:100%;display:block"></canvas></div>
-    <div><h2>Gravity in the crew module against spin</h2><canvas id="gcurve" height="250" role="img" aria-label="Radial acceleration at the crew module against rotation rate" style="width:100%;display:block"></canvas><p id="curvecap" style="margin-top:6px"></p></div>
+    <div><h2>View along the rotation axis</h2><canvas id="ship" role="img" aria-label="Two modules joined by a tether, rotating about their center of mass" style="width:100%;display:block"></canvas></div>
+    <div><h2>Radial acceleration at the crew module</h2><canvas id="gcurve" height="250" role="img" aria-label="Radial acceleration at the crew module against rotation rate" style="width:100%;display:block"></canvas><p id="curvecap" style="margin-top:6px"></p></div>
    </div>
   </div>
   <p class="say" id="say" aria-live="polite">Loading…</p>
   <div class="views" style="margin-top:8px">
-   <section class="card wide"><h2>Every combination of size and spin</h2><p id="mapcap">Each curve is one level of gravity. A small ship has to spin fast; a large one can turn slowly. Tap to set radius and spin.</p><div class="key" id="mapkey"></div><canvas id="map" height="300" role="img" aria-label="Crew module radius against rotation rate, with curves of equal gravity and the four flown designs"></canvas></section>
+   <section class="card wide"><h2>Radius and rotation rate</h2><p id="mapcap"></p><div class="key" id="mapkey"></div><canvas id="map" height="300" role="img" aria-label="Crew module radius against rotation rate, with curves of constant radial acceleration and the four flown designs"></canvas></section>
   </div>
  </div>
  <div class="ctl">
-  <fieldset><legend>Size</legend><div class="seg" id="mode"><button data-v="model">Classroom model</button><button data-v="ship">Full-size ship</button></div></fieldset>
+  <fieldset><legend>Scale</legend><div class="seg" id="mode"><button data-v="model">Classroom model</button><button data-v="ship">Full-size spacecraft</button></div></fieldset>
   <div><label class="lbl" for="rpm">Rotation rate <output id="rpmo"></output></label><input type="range" id="rpm" min="0" max="600" step="1"></div>
-  <div><label class="lbl" for="rc">Crew arm length <output id="rco"></output></label><input type="range" id="rc" min="0" max="1000" step="1"></div>
-  <div><label class="lbl" for="ratio">Mass ratio, propulsion ÷ crew <output id="ratioo"></output></label><input type="range" id="ratio" min="10" max="40" step="1"></div>
+  <div><label class="lbl" for="rc">Crew module radius <output id="rco"></output></label><input type="range" id="rc" min="0" max="1000" step="1"></div>
+  <div><label class="lbl" for="ratio">Mass ratio, propulsion to crew <output id="ratioo"></output></label><input type="range" id="ratio" min="10" max="40" step="1"></div>
   <div id="massbox"><label class="lbl" for="mass">Total mass <output id="masso"></output></label><input type="range" id="mass" min="100" max="1000" step="10"></div>
   <fieldset id="loadbox"><legend>Load a flown design</legend><div class="ticks" id="load"></div></fieldset>
-  <label class="ck"><input type="checkbox" id="turn">Show the ship turning</label>
+  <label class="ck"><input type="checkbox" id="turn">Animate the rotation</label>
  </div>
 </div>
-<details id="adv"><summary>The physics, and the rules of the challenge</summary>
+<details id="adv"><summary>Equations and challenge requirements</summary>
 <div class="notes" style="padding-bottom:14px">
- <p><b>The one formula.</b> Anything moving in a circle is being pulled toward the center. The size of that pull, as an acceleration, is (rotation rate)² × radius, with the rotation rate in radians per second. To a crew member standing on the outer floor it feels like gravity.</p>
- <p><b>The balance point.</b> Two modules on a tether turn about their shared center of mass. The heavier module sits closer to it. If the propulsion module has twice the mass of the crew module, it sits half as far out and feels half the gravity.</p>
- <p><b>The challenge rules.</b> Reach between 0.15 and 0.50 g at the crew module, spin no faster than 40 turns a minute, and keep the model in balance about its center of mass. The Moon is 0.17 g and Mars 0.38 g.</p>
- <p><b>Full-size ships.</b> People notice fast spins. A common design guideline keeps the rate at or below about 2 turns a minute for comfort, and studies suggest people can adapt to a few more. That limit is why real designs use long tethers or large wheels.</p>
+ <p><b>Centripetal acceleration.</b> An object moving in a circle of radius r at angular velocity ω has acceleration a = ω²r directed toward the center. With the rotation rate N in rpm, ω = 2πN/60 rad/s. Dividing a by 9.81 m/s² gives the value in g. An occupant standing on the outer floor experiences this as weight.</p>
+ <p><b>Center of mass.</b> Two modules on a tether rotate about their common center of mass, where m<sub>crew</sub> r<sub>crew</sub> = m<sub>prop</sub> r<sub>prop</sub>. A propulsion module with twice the mass of the crew module sits at half the radius and has half the radial acceleration.</p>
+ <p><b>Tether tension.</b> The tether supplies the centripetal force on each module: T = m<sub>crew</sub> ω² r<sub>crew</sub>.</p>
+ <p><b>Challenge requirements.</b> Radial acceleration at the crew module between 0.15 and 0.50 g; rotation rate no greater than 40 rpm; model balanced about its center of mass. For reference, surface gravity is 0.17 g on the Moon and 0.38 g on Mars.</p>
+ <p><b>Rotation-rate limit for crewed vehicles.</b> Design studies commonly limit the rotation rate to about 2 rpm for crew comfort, with adaptation to somewhat higher rates reported. At 2 rpm, 0.38 g requires a radius of 85 m.</p>
 </div></details>
 </div>
 
 <!-- ================= teams ================= -->
 <div id="v-teams" hidden>
  <div class="teams" id="teamcards"></div>
- <p class="sub" style="margin-top:14px">All four models used the same hand-held ring at the balance point and were spun by hand. No motors were flown. Portraits: Steve Boxall.</p>
+ <p class="sub" style="margin-top:14px">Each model rotated on a bearing in a hand-held ring at its center of mass and was spun by hand. No motors were flown. Portraits: Steve Boxall.</p>
 </div>
 
 <!-- ================= flight ================= -->
 <div id="v-flight" hidden>
- <div class="big3"><div><b>0.20 g</b><span>Dustin Perez's target, and what his model's sensor read through its steadiest three seconds in parabola 8</span></div><div><b>hand-spun</b><span>every model was spun by hand in about 22 seconds of zero g, so the spin rate varied from one try to the next</span></div><div><b>spin × 1.2 = gravity × 1.44</b><span>gravity grows with the square of the spin, so a small overspin shows up as a large overshoot</span></div></div>
+ <div class="big3" id="keys"><div><b>&nbsp;</b><span>Loading flight records</span></div></div>
  <div class="views">
-  <section class="card wide"><h2>Target and achieved</h2><p>The bar is each team's target at the crew module. Each dot is the steadiest three seconds of one parabola in which the model was spun. The spin slowed as each model coasted, so the readings cover a range.</p><div style="overflow-x:auto"><svg class="chart" id="sumc" style="min-width:680px" viewBox="0 0 900 240" role="img" aria-label="Target and measured gravity at the crew module for the four teams"></svg></div></section>
-  <section class="card wide"><h2>Look inside one flight record</h2>
+  <section class="card wide"><h2>Results by parabola</h2><p>Radial acceleration at the crew module during each coast-down, from the onboard accelerometer (Databot). Start and end values and the half-life come from an exponential fit to the record.</p><div class="tw"><table id="rtab"></table></div></section>
+  <section class="card wide"><h2>Flight record</h2>
    <div class="row" style="margin-bottom:8px"><fieldset><legend>Team</legend><div class="seg" id="fteam"><button data-v="perez">Perez</button><button data-v="stamas">Stamas</button><button data-v="lopez">Lopez</button><button data-v="meschkat">Meschkat</button></div></fieldset></div>
-   <div id="fdata"><div class="ticks" id="fpars" style="margin-bottom:8px"></div><div class="key"><span><i style="background:var(--heat)"></i>sensor in the crew module, along the tether</span><span><i style="background:var(--water)"></i>target</span><span><i style="background:var(--mut)"></i>aircraft</span></div><canvas id="fch" height="300" role="img" aria-label="Acceleration at the crew module during the selected parabola"></canvas><p class="say" id="fsay" aria-live="polite" style="min-height:3em"></p>
-    <div id="fvid" hidden><h2 style="margin-top:8px">Riding on the model, parabola 11</h2><p>A camera fixed to Domina Stamas's model. The cabin sweeps past as the model turns.</p><div class="vidw"><video id="vid" controls muted playsinline preload="metadata"></video></div></div></div>
+   <div id="fdata"><div class="ticks" id="fpars" style="margin-bottom:8px"></div><div class="key"><span><i style="background:var(--heat)"></i>radial acceleration, crew module</span><span><i style="background:var(--ink)"></i>exponential fit</span><span><i style="background:var(--water)"></i>design value</span><span><i style="background:var(--mut)"></i>aircraft</span></div><canvas id="fch" height="300" role="img" aria-label="Radial acceleration at the crew module during the selected parabola"></canvas><p class="say" id="fsay" aria-live="polite" style="min-height:3em"></p></div>
    <div id="fother" hidden></div>
+   <div id="fvid" hidden><h2 style="margin-top:8px">Onboard video, parabola 11</h2><p>Camera fixed to the model, rotating with it.</p><div class="vidw"><video id="vid" controls muted playsinline preload="metadata"></video></div></div>
+   <div class="ph" id="fph" hidden style="margin-top:10px"></div>
   </section>
+  <section class="card"><h2>Cause of the decay: friction</h2><div class="notes" style="margin-top:6px">
+   <p>With no external torque, angular momentum L = Iω is constant and the radial acceleration holds steady.</p>
+   <p>In flight, each model rotated on a bearing in a hand-held ring and moved through cabin air. Bearing friction and air drag apply a torque τ that opposes the rotation, so ω decreases: τ = I dω/dt.</p>
+   <p>Because a = ω²r, the radial acceleration decreases faster than the rotation rate. A 10% loss in ω is a 19% loss in a. For exponential decay, the half-life of a is half the half-life of ω.</p>
+   <p id="fric"></p>
+  </div></section>
+  <section class="card"><h2>Energy loss in a flexible tether</h2><div class="notes" style="margin-top:6px">
+   <p>Rotational kinetic energy is E = ½Iω² = L²/2I.</p>
+   <p>A flexible tether allows the modules to swing and the tether to stretch and go slack. Each cycle of stretching and bending converts kinetic energy to heat through internal friction in the tether material (hysteresis).</p>
+   <p>Internal forces cannot change L. The loss therefore damps the oscillations, and the system settles toward the lowest-energy rotation for its angular momentum: steady rotation about the axis of greatest moment of inertia, with the tether taut. For two modules on a tether, that axis is perpendicular to the tether, which is the intended rotation.</p>
+   <p>Tether losses remove wobble and leave the steady rotation in place. Only external torques reduce L. In orbit there is no bearing and no air, so a tethered spacecraft keeps its rotation rate.</p>
+  </div></section>
  </div>
- <section class="card" style="margin-top:14px"><h2>What the flight data can and cannot say</h2><div class="notes" style="margin-top:6px">
-  <p><b>Can say.</b> The idea works. With gravity gone, a spinning two-module model produces a steady pull at the crew module, along the tether, and almost none in other directions.</p>
-  <p><b>Can say.</b> The size of the pull follows spin squared times radius. The spin rate that each reading implies is close to what the designs called for, or faster where the model was spun harder.</p>
-  <p><b>Cannot say.</b> How steady each design would be with a motor. A hand start adds wobble, and in several parabolas the model was still being handled when the sensor was recording.</p>
-  <p><b>What to doubt.</b> The sensor reads only up to 2 g and takes six or seven readings a second, so sharp jolts are clipped or missed. Each record was lined up with the aircraft's own acceleration record to find the zero-g periods.</p></div></section>
 </div>
 
 <!-- ================= further ================= -->
 <div id="v-further" hidden>
  <div class="views">
-  <section class="card"><h2>Drop a ball in a spinning ship</h2><p>In a spinning ship a dropped ball does not land at your feet. It lands a little behind the spin. Watch from inside the crew module.</p><canvas id="cor" height="260" role="img" aria-label="Path of a dropped ball as seen inside the spinning crew module"></canvas>
-   <div class="ctl" style="margin-top:8px"><div><label class="lbl" for="cR">Distance of the floor from the spin axis <output id="cRo"></output></label><input type="range" id="cR" min="0" max="1000"></div><div><label class="lbl" for="cH">Drop height <output id="cHo"></output></label><input type="range" id="cH" min="50" max="200" step="5"></div></div>
+  <section class="card"><h2>Coriolis effect: a dropped ball</h2><p>In the rotating frame of the spacecraft, a released ball does not fall along the local vertical. It lands displaced opposite to the direction of rotation.</p><canvas id="cor" height="260" role="img" aria-label="Path of a dropped ball in the rotating frame of the crew module"></canvas>
+   <div class="ctl" style="margin-top:8px"><div><label class="lbl" for="cR">Floor radius <output id="cRo"></output></label><input type="range" id="cR" min="0" max="1000"></div><div><label class="lbl" for="cH">Drop height <output id="cHo"></output></label><input type="range" id="cH" min="50" max="200" step="5"></div></div>
    <p class="say" id="csay" style="min-height:3em"></p></section>
-  <section class="card"><h2>Questions to explore</h2><ol>
-   <li>In the designer, find three different ships that all give Mars gravity. What do they have in common?</li>
-   <li>Your head is closer to the spin axis than your feet. In a ship with a 10 m radius, how much lighter is your head? At 200 m?</li>
-   <li>Change the drop height and the ship's size above. Does the rotation rate matter to where the ball lands? Why might that be?</li>
-   <li>Pamela Lopez's model was spun at 60 turns a minute and slowed to 30 in about eight seconds. What was slowing it down? Would it slow in space?</li>
-   <li>Let out more tether while a ship is spinning and it turns more slowly, as a skater does with arms out. What happens to the gravity?</li>
-   <li>Scale one of the four models up 30 times. What spin gives Mars gravity now? Is it slow enough for comfort?</li></ol></section>
-  <section class="card"><h2>Measure it on a table</h2><ol><li>Tape a phone or a Databot to a lazy Susan or turntable, a measured distance from the center.</li><li>Start an accelerometer app and spin steadily.</li><li>Count the turns in 10 seconds.</li><li>Read the sideways acceleration, in g.</li><li>Enter your numbers at the right and compare with the formula.</li></ol></section>
-  <section class="card"><h2>Your measurements</h2><p class="eg" id="eg" hidden>These two rows are example numbers, not measurements. Replace them with your own.</p><div class="rows" id="rows"></div><div class="bar"><button id="addrow">Add a spin</button><button id="clearrows">Clear all</button></div></section>
-  <section class="card"><h2>Measured against predicted</h2><p>Each dot is one of your spins. Dots on the line agree with the formula.</p><svg class="chart" id="pm" viewBox="0 0 520 320" role="img" aria-label="Your measured acceleration against the predicted acceleration"></svg></section>
-  <section class="card"><h2>Your spins, worked out</h2><div class="tw"><table id="ttab"></table></div></section>
+  <section class="card"><h2>Questions</h2><ol>
+   <li>In the simulator, find three combinations of radius and rotation rate that give 0.38 g. What quantity do they share?</li>
+   <li>Radial acceleration is proportional to radius. For a person 1.7 m tall, find the ratio of the acceleration at the head to that at the feet for a floor radius of 10 m, then 200 m.</li>
+   <li>Vary the drop height and floor radius above. Show that the displacement of the ball is independent of the rotation rate.</li>
+   <li>Pamela Lopez's model slowed from 60 to 30 rpm in 8 s. By what factor did the radial acceleration change? The rotational kinetic energy? Which torques acted, and which would be absent in orbit?</li>
+   <li>A spacecraft reels out its tether with no external torque, so L is constant. If the tether length doubles, by what factors do ω and the radial acceleration change?</li>
+   <li>Scale one of the four models up 30 times. What rotation rate gives 0.38 g? Compare it with the 2 rpm guideline.</li></ol></section>
+  <section class="card"><h2>Turntable measurement</h2><ol><li>Fix a phone or Databot to a turntable at a measured distance r from the axis.</li><li>Start recording acceleration and rotate at a steady rate.</li><li>Count the revolutions in 10 s.</li><li>Read the radial acceleration, in g.</li><li>Enter the values and compare with a = ω²r.</li></ol></section>
+  <section class="card"><h2>Your measurements</h2><p class="eg" id="eg" hidden>The two rows below are example values. Replace them with your measurements.</p><div class="rows" id="rows"></div><div class="bar"><button id="addrow">Add a trial</button><button id="clearrows">Clear all</button></div></section>
+  <section class="card"><h2>Measured against predicted</h2><p>Each point is one trial. Points on the line agree with a = ω²r.</p><svg class="chart" id="pm" viewBox="0 0 520 320" role="img" aria-label="Measured radial acceleration against the predicted value"></svg></section>
+  <section class="card"><h2>Trials, calculated</h2><div class="tw"><table id="ttab"></table></div></section>
  </div>
 </div>
 
