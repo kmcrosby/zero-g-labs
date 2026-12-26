@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toroidal Slosh Lab</title>
+<meta name="claude:search" content="Interactive slosh modes in a doughnut-shaped propellant tank, with and without baffles">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f3f1f6;--panel:#fff;--ink:#221c33;--mut:#625a75;--line:#d9d4e3;--water:#6a3fd0;--waterlt:#b9a2f2;--quarter:#c2500f;--ring:#0b7a75;--none:#7a748a;--sel:#ece5fb;--warn:#8a4b00;--warnbg:#fdf0db;--stage1:#e9e4f3;--stage2:#cfc7e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15121e;--panel:#1f1a2c;--ink:#ece8f5;--mut:#a9a1bd;--line:#3a3350;--water:#a686ff;--waterlt:#5d3fae;--quarter:#ff9458;--ring:#4cc7bf;--none:#a39db3;--sel:#34284f;--warn:#ffc97a;--warnbg:#3a2b14;--stage1:#2a2340;--stage2:#171322}}
+:root[data-theme=dark]{--bg:#15121e;--panel:#1f1a2c;--ink:#ece8f5;--mut:#a9a1bd;--line:#3a3350;--water:#a686ff;--waterlt:#5d3fae;--quarter:#ff9458;--ring:#4cc7bf;--none:#a39db3;--sel:#34284f;--warn:#ffc97a;--warnbg:#3a2b14;--stage1:#2a2340;--stage2:#171322}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.01em}
+h2{font-size:1rem;margin:0 0 2px}
+p{margin:0}
+.sub{color:var(--mut);font-size:.92rem;margin:2px 0 12px;max-width:70ch}
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.stage{height:610px!important}.lab{grid-template-columns:minmax(0,1fr) 372px}}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--stage1),var(--stage2));height:min(56vw,500px);min-height:330px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.read{position:absolute;left:14px;top:10px;pointer-events:none}
+.read b{font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums;display:block}
+.read span{font-size:.86rem;color:var(--mut)}
+.bar{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--water);box-shadow:inset 0 0 0 1px var(--water)}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.say{margin-top:10px;padding:0 2px;min-height:3em}
+.warn{margin-top:8px;padding:9px 12px;border-radius:9px;background:var(--warnbg);color:var(--warn);font-size:.92rem}
+.ctl{display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,.lbl{font-weight:600;font-size:.92rem;padding:0;margin-bottom:5px;display:flex;justify-content:space-between;width:100%;gap:8px}
+.lbl output{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{padding:6px 4px;font-size:.92rem}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.modes button{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;text-align:left;padding:6px 8px;line-height:1.2;font-size:.86rem}
+.modes small{display:block;color:var(--mut);font-size:.82rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.modes svg{width:38px;height:38px}
+input[type=range]{width:100%;height:32px;accent-color:var(--water);margin:0;display:block}
+.ticks{display:flex;gap:6px;flex-wrap:wrap}
+.ticks button{font-size:.84rem;padding:2px 10px;min-width:44px}
+.views{display:grid;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border-radius:14px;padding:14px;min-width:0}
+.card p{font-size:.88rem;color:var(--mut);margin-bottom:8px}
+.card canvas{width:100%;display:block}
+.chart{width:100%;display:block;height:auto}
+.chart text{fill:var(--mut);font-size:12px}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;margin:2px 0 6px}
+.key i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details{margin-top:18px;background:var(--panel);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.adv{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding-bottom:16px}
+@media(min-width:760px){.adv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mut);font-weight:600}
+.notes{font-size:.92rem;max-width:72ch}
+.notes p{margin:0 0 9px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{font-weight:600}
+.trio{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:760px){.trio{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tank{background:radial-gradient(circle at 50% 35%,var(--stage1),var(--stage2));border-radius:14px;overflow:hidden;position:relative}
+.tank canvas{width:100%;height:250px;display:block;touch-action:pan-y;cursor:grab}.tank h2{position:absolute;left:12px;top:9px;margin:0}.tank p{padding:0 12px 11px;font-size:.88rem;min-height:3.6em}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px}.row fieldset{flex:1 1 250px}
+video{width:100%;display:block;border-radius:9px;background:#000}
+.flow{display:flex;gap:8px;align-items:center;margin:14px 0 4px}.flow input{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
+<h1>Toroidal Slosh Lab</h1>
+<p class="sub">How liquid moves in a doughnut-shaped tank, and which waves a baffle can stop. The starting tank is the one Stephanie Hanover's students flew: 95 mm across, with purple water.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="w">Slosh waves</button><button data-v="r">Resting shapes at zero g</button><button data-v="f">Parabola 12 replay</button></div>
+<div id="vw">
+<div class="lab">
+ <div>
+  <div class="stage" id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional tank with moving water. Arrow keys turn it."></canvas>
+   <div class="read"><b id="hz">&nbsp;</b><span id="per"></span></div>
+   <div class="bar"><button id="play" aria-pressed="false">Pause</button><select id="speed" aria-label="Playback speed"><option value="1">Real time</option><option value="0.25" selected>4× slower</option><option value="0.1">10× slower</option></select></div>
+  </div>
+  <p class="say" id="say" aria-live="polite">Loading the mode library…</p>
+  <p class="warn" id="warn" hidden></p>
+ </div>
+ <div class="ctl">
+  <fieldset><legend>Surface tension</legend><div class="seg" id="st"><button data-v="0">Off</button><button data-v="80">Water, 80°</button><button data-v="10">Propellant-like, 10°</button></div></fieldset>
+  <fieldset id="edgebox"><legend>Where the water's edge meets the wall</legend><div class="seg" id="edge"><button data-v="0">Slides freely</button><button data-v="1">Sticks</button></div></fieldset>
+  <fieldset><legend>Baffle</legend><div class="seg" id="baf"><button data-v="n">None</button><button data-v="q">Four walls</button><button data-v="r">Center ring</button></div></fieldset>
+  <fieldset id="motbox"><legend>Motion</legend><div class="seg" id="mot"><button data-v="mode">One wave pattern</button><button data-v="shake">Shake the tank</button></div></fieldset>
+  <fieldset id="modebox"><legend>Wave pattern, seen from above</legend><div class="modes" id="modes"></div></fieldset>
+  <div id="shakebox" hidden><label class="lbl" for="fs">Shaking frequency <output id="fso"></output></label><input type="range" id="fs" min="0" max="1000" value="300"><div class="ticks" id="fst"></div></div>
+  <div><label class="lbl" for="fill">Fill level <output id="fillo"></output></label><input type="range" id="fill" min="10" max="90" step="0.5"><div class="ticks" id="fillt"></div></div>
+  <div><label class="lbl" for="g">Gravity <output id="go"></output></label><input type="range" id="g" min="0" max="1000"><div class="ticks" id="gt"></div></div>
+  <div id="hbox"><label class="lbl" for="h">Baffle height <output id="ho"></output></label><input type="range" id="h" min="0" max="4" step="1"></div>
+ </div>
+</div>
+
+<div class="views">
+ <section class="card wide"><h2>Along the channel, unrolled</h2><p>The ring cut open and laid flat. Each dot is a bit of water; its line shows which way and how far it swings. The longest lines, near baffle edges, are cut short.</p><canvas id="un" height="210" role="img" aria-label="Water motion along the unrolled channel"></canvas></section>
+ <section class="card"><h2>Across the channel</h2><p id="crosscap"></p><canvas id="cr" height="280" role="img" aria-label="Water motion in a cut across the channel"></canvas></section>
+ <section class="card"><h2 id="c1t">Frequency (Hz) and fill level</h2><p id="c1p"></p><div class="key" id="key1"></div><svg class="chart" id="c1" viewBox="0 0 520 270" role="img" aria-label="Frequency against fill level for three baffle designs"></svg></section>
+</div>
+
+<details id="adv"><summary>Advanced: tank size, damping, slosh mass, and how far to trust this</summary>
+<p id="stnote" class="sub" hidden>Damping, slosh mass, shaking, proportions and baffle height are worked out only with surface tension off.</p>
+<div class="adv">
+ <div class="ctl">
+  <div><label class="lbl" for="size">Tank outer diameter <output id="sizeo"></output></label><input type="range" id="size" min="0" max="1000"><div class="ticks" id="sizet"></div></div>
+  <fieldset class="flatonly"><legend>Proportions (ring radius ÷ tube radius)</legend><div class="seg" id="prop"><button data-v="1.5">1.5</button><button data-v="2.0645">2.06<br><small>students</small></button><button data-v="2.75">2.75<br><small>NASA test tank</small></button><button data-v="4">4</button></div></fieldset>
+  <div class="flatonly"><label class="lbl" for="amp">Wave height used for damping <output id="ampo"></output></label><input type="range" id="amp" min="1" max="30" step="1"></div>
+  <div class="flatonly"><label class="lbl" for="sh">Shaking strength <output id="sho"></output></label><input type="range" id="sh" min="1" max="20" step="1"></div>
+ </div>
+<div class="flatonly"><h2>All patterns at this setting</h2><div style="overflow-x:auto"><table id="tab"></table></div></div>
+<div class="flatonly"><h2>Damping (%) gained for the baffle material used</h2><p class="sub" id="c2p"></p><div class="key" id="key2"></div><svg class="chart" id="c2" viewBox="0 0 520 260" role="img" aria-label="Damping against baffle area"></svg></div>
+<div class="flatonly"><h2>Response to sideways shaking</h2><p class="sub">Wave height at the outer wall, in percent of the tube radius.</p><div class="key" id="key3"></div><svg class="chart" id="c3" viewBox="0 0 520 260" role="img" aria-label="Wave height against shaking frequency"></svg></div>
+</div>
+<div class="notes">
+ <h2>How far to trust this</h2>
+ <p><b>Frequencies and shapes</b> come from solving the equations for small waves in an ideal liquid, with each baffle as a thin rigid wall. The solver gives the textbook answers for a half-full cylinder and a half-full sphere to better than 0.1%. In the plain ring it stays within about 6% of the equivalent-channel formula that NASA tested against real toroidal tanks (TN D-531, 1960).</p>
+ <p><b>Damping is an estimate.</b> It uses measured drag on a plate in oscillating flow (the method behind Miles' ring-baffle formula), with the flow taken from the tank without a baffle. Use it to rank designs. Expect the numbers to be off by a factor of two or so, and by more when the baffle fills much of the depth. The trapped pattern has no such estimate, so the shaker uses 2% for it.</p>
+ <p><b>Surface tension</b> is off unless you turn it on. It starts to matter below about 0.3 g in the students' tank. The solver then finds the curved resting surface and how each pattern moves on it. It gives exactly zero restoring force for rolling the surface around a straight tube, as it should, and returns the flat-surface frequencies at high gravity. It covers the students' proportions with half-height baffles.</p>
+ <p><b>Water's edge.</b> "Slides freely" and "sticks" are the two extremes. Real water on plastic falls between them, and the answer at low gravity depends strongly on which is closer.</p>
+ <p><b>Propellant-like liquid:</b> the surface tension and density of liquid oxygen, with a 10° contact angle standing in for near zero.</p>
+ <p><b>Small waves only.</b> The moving views enlarge the motion so you can see it (up to three times when shaking). Breaking, splashing and swirling are left out.</p>
+</div>
+</details>
+</div>
+<div id="vr" hidden>
+ <div class="row"><fieldset><legend>Water in the tank</legend><div class="seg" id="rf"><button data-v="0.1647">25 mL</button><button data-v="0.3294">50 mL</button><button data-v="0.527">80 mL</button></div></fieldset>
+ <fieldset><legend>Liquid</legend><div class="seg" id="rt"><button data-v="80">Water, 80°</button><button data-v="10">Propellant-like, 10°</button></div></fieldset>
+ <fieldset><legend>Starts out</legend><div class="seg" id="rs"><button data-v="2">Spread around the ring</button><button data-v="1">Gathered on one side</button></div></fieldset></div>
+ <p class="say" id="rsay" style="margin:0 0 12px"></p>
+ <div class="trio" id="rtrio"></div>
+ <section class="card" style="margin-top:14px"><h2>How to read this</h2><p class="notes" style="color:inherit;margin:6px 0 0">Each picture is a 3D simulation of 6 to 14 seconds at exactly zero g, started with a slight tilt or with all the water on one side. These are the shapes the liquid had reached by then. Slow changes could continue, especially for the propellant-like liquid. The propellant-like cases use the 10° contact angle with water's density and surface tension, so read their shapes, and expect liquid oxygen to take about 2.5 times as long. Walls are perfectly smooth here. On real plastic the water's edge can stick and hold a shape in place.</p></section>
+</div>
+<div id="vf" hidden>
+ <p class="say" id="fsay" style="margin:0 0 12px">A 3D simulation of 80 mL of water in all three tanks, driven by the accelerations measured on flight 482 during parabola 12. The view starts out lined up with the footage: tail of the aircraft to the right. Drag any tank to turn it.</p>
+ <div class="row"><fieldset style="flex:0 1 420px"><legend>Where the water's edge meets the wall</legend><div class="seg" id="fe"><button data-v="1">Sticks (estimated)</button><button data-v="0">Slides freely</button></div></fieldset></div>
+ <div class="trio" id="ftrio"></div>
+ <div class="flow"><button id="fplay">Play</button><input type="range" id="ft" min="0" max="1000" value="0" aria-label="Time in the parabola"><select id="fspeed" aria-label="Replay speed"><option value="1">Real time</option><option value="0.5">2× slower</option><option value="0.25">4× slower</option></select></div>
+ <div class="views" style="margin-top:10px">
+  <section class="card"><h2>Gravity on board</h2><p>Measured on the aircraft during parabola 12. The lower panel is enlarged fifty times.</p><canvas id="gtr" height="230" role="img" aria-label="Acceleration during the parabola"></canvas></section>
+  <section class="card"><h2>The same seconds in flight</h2><p>Hand-held view of the three tanks, steadied. Same order as above. Timing is good to about one second.</p><video id="fvid" muted playsinline preload="metadata"></video></section>
+ </div>
+ <section class="card" style="margin-top:14px"><h2>How far to trust this</h2><div class="notes" style="margin-top:6px"><p><b>What is simulated:</b> water and air in the full 3D tank, with surface tension and the aircraft's own acceleration record. The grid is about 1 mm and the baffles are 2 mm thick. As in flight, two of the four walls line up with the long axis of the aircraft.</p>
+<p><b>Sticking.</b> The edge of real water resists moving on plastic. It advances only when its angle rises above one value, and draws back only when the angle falls below another. The hardware was no longer available to measure, so these are estimates: 82° and 58°, in line with published values for water on acrylic. The footage rules out no sticking at all, and allows a wide band around this estimate.</p>
+<p><b>What agrees with flight:</b> in the smooth tank the filmed plug gathers toward the tail, sits nearly still, slips about a quarter turn, and stops. With sticking, the simulated plug does the same and is within about 27° of the filmed one on average. Without sticking it is off by about 96°. The center ring barely changes this at 80 mL. In the four-wall tank some water crosses a wall, as the students reported.</p>
+<p><b>What does not agree:</b> the same setting makes 25 mL slide too early in parabola 2. There the filmed water stayed put for about 12 seconds. The real sticking may be stronger, or may differ where the plastic was wet or dry.</p>
+<p><b>What to doubt:</b> the left and right sense of the acceleration record was chosen to match the footage. In flight one quarter of the four-wall tank started underfilled, and here all four start equal, so the emptied quarter should not be compared directly.</p></div></section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), PI=Math.PI, G0=9.80665, NU=1e-6, SIG=0.072, RHO=1000;
+const ZB=[-.5,-.3,0,.3,.6], NAMES={1:'Once around the ring',2:'Twice around, crests between walls',3:'Twice around, crests at the walls',4:'Side to side, across the channel',5:'In and out, everywhere at once',6:'Trapped between the walls'};
+const BN={n:'No baffle',q:'Four walls',r:'Center ring'}, BC={n:'--none',q:'--quarter',r:'--ring'};
+let S={baf:'n',mot:'mode',mode:1,fill:52.7,g:1,h:2,A:2.0645,od:.095,amp:10,sh:3,fs:1.7,adv:false,st:'0',edge:'0',tab:'w',rf:'0.527',rt:'80',rs:'2',fe:'1'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('slosh1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('slosh1',JSON.stringify(S))}catch(e){}};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const frac=z=>(Math.asin(z)+z*Math.sqrt(1-z*z))/PI+.5;
+const zof=f=>{let a=-1,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;frac(m)<f?a=m:b=m}return(a+b)/2};
+/* ---------- data ---------- */
+const DB={}; // DB[A][design][zbIndex] = cases sorted by zs
+function dec(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
+async function load(A){if(DB[A])return;const r=await fetch('modes_'+String(A).replace('.','p')+'.json');if(!r.ok)throw new Error('data '+r.status);const L=await r.json(),o={n:[[]],q:ZB.map(()=>[]),r:ZB.map(()=>[])};
+ for(const c of L){for(const k in c.m){const m=c.m[k];if(m.p){m.p=Float32Array.from(dec(m.p,Int16Array),v=>v/30000);m.d=Float32Array.from(dec(m.d,Int8Array),v=>v/120*m.s)}}o[c.k][c.k==='n'?0:c.i].push(c)}
+ for(const k in o)o[k].forEach(a=>a.sort((x,y)=>x.z-y.z));DB[A]=o}
+function bracket(list,z){let i=0;while(i<list.length-2&&list[i+1].z<z)i++;const a=list[i],b=list[Math.min(i+1,list.length-1)];return[a,b,b.z>a.z?clamp((z-a.z)/(b.z-a.z),0,1):0]}
+/* one mode at fill height z: lam, profile, dots, damping coefficients */
+function get(A,k,h,mode,z,full){if(ST())return getST(k,mode,S.fill/100,bond(),full);const D=DB[A];let all=D[k][k==='n'?0:h],zb=ZB[h],em=k!=='n'&&z<=zb+1e-9;
+ const has=c=>c.m[mode];if(!all.some(has))return null;
+ const part=k==='n'?all:all.filter(c=>em?c.z<=zb+1e-6:c.z>zb+1e-6);let[a,b,t]=bracket(part,z),ma=a.m[mode],mb=b.m[mode],lam;
+ if(!em&&k!=='n'&&z<part[0].z){const e=all.filter(c=>c.z<=zb+1e-6).pop().m[mode];lam=lerp(e.l,part[0].m[mode].l,(z-zb)/(part[0].z-zb))}else lam=lerp(ma.l,mb.l,t);
+ const o={lam,em,z,mass:lerp(ma.w||0,mb.w||0,t)};if(!ma.p){o.blocked=true;return o}
+ if(!mb.p){mb=ma}
+ o.ms=ma.h;o.par=ma.c;o.sgn=ma.g;
+ o.p=ma.p.map((v,i)=>lerp(v,mb.p[i],t));if(full)o.d=ma.d.map((v,i)=>lerp(v,mb.d[i],t));
+ // smooth-tank coefficients for damping
+ const nn=D.n[0],[c,d,u]=bracket(nn,z),sm=mode===6?1:mode;o.visc=lerp(c.m[sm].v,d.m[sm].v,u);
+ o.J=0;if(k!=='n'&&!em&&mode!==6){const key=k==='r'?'jr':'jq';const ok=nn.filter(q=>q.z>zb+1e-6);let J;if(z<ok[0].z)J=ok[0].m[sm][key][h];else{const[e,f,w]=bracket(ok,z);J=lerp(e.m[sm][key][h],f.m[sm][key][h],w)}o.J=J}
+ // drive by sideways shaking: X/N
+ const X=Math.sqrt(1-z*z),n=7;let I1=0,NN=0;const P=(q,i)=>o.p[q*14+i];
+ for(let s=0;s<2;s++)for(let i=0;i<n;i++){const j=s*7+i,x=s?X*i/6:-X+X*i/6,w=X/6*((i===0||i===6)?.5:1),R=A+x;I1+=w*R*R*P(0,j);for(let q=0;q<o.ms.length;q++)NN+=w*R*P(q,j)**2*(o.ms[q]?PI:2*PI)}
+ o.XN=o.sgn?(o.ms[0]?4/3:4)*I1/NN:(o.ms[0]===1&&o.par==='c'?PI*I1/NN:0);return o}
+const tube=()=>S.od/2/(S.A+1);
+const LIQ={80:{rho:1000,sig:.072},10:{rho:1141,sig:.0132}}, ST=()=>S.st!=='0', liq=()=>LIQ[S.st]||LIQ[80];
+const hz=(lam,g=S.g)=>ST()?Math.sign(lam)*Math.sqrt(Math.abs(lam)*liq().sig/(liq().rho*tube()**3))/(2*PI):Math.sqrt(lam*g*G0/tube())/(2*PI);
+const bond=(g=S.g)=>liq().rho*g*G0*tube()**2/liq().sig;
+/* surface-tension library: lam is omega^2 rho r^3 / sigma, negative when the pattern grows */
+const CB=[.02,.1,.3,1,3,10,30],CF=[.1,.1647,.25,.3294,.42,.49,.527,.56,.61,.7,.8,.9],CP={};
+async function loadST(t){if(CP[t])return;const q=await fetch('cap_'+t+'.json');if(!q.ok)throw new Error('data '+q.status);const o={};for(const c of await q.json()){c.B=Float32Array.from(dec(c.B,Int16Array),v=>v/8000);for(const e of c.m)for(const k in e){const m=e[k];if(m.p){m.p=Float32Array.from(dec(m.p,Int16Array),v=>v/30000);m.d=Float32Array.from(dec(m.d,Int8Array),v=>v/120*m.s)}}o[c.k+c.b+'_'+c.f]=c}CP[t]=o}
+function getST(k,mode,fill,Bo,full){const D=CP[S.st];if(!D)return null;const e=+S.edge;let ib=0;while(ib<CB.length-2&&CB[ib+1]<Bo)ib++;const tb=(clamp(Bo,.02,30)-CB[ib])/(CB[ib+1]-CB[ib]);let f=0;while(f<CF.length-2&&CF[f+1]<fill)f++;const tf=clamp((fill-CF[f])/(CF[f+1]-CF[f]),0,1);
+ const N=[[ib,f,(1-tb)*(1-tf)],[ib,f+1,(1-tb)*tf],[ib+1,f,tb*(1-tf)],[ib+1,f+1,tb*tf]].map(a=>({c:D[k+CB[a[0]]+'_'+CF[a[1]]],w:a[2]})).filter(a=>a.c&&a.w>1e-9);if(!N.length)return{none:true};N.sort((a,b)=>b.w-a.w);const c0=N[0].c,has=c=>c.m[e]&&c.m[e][mode];
+ if(!has(c0))return mode===6?null:{none:true};const m0=has(c0);if(c0.p&&mode!==3&&mode!==5)return{none:true,part:true};const base={x:c0.B.slice(0,14),z:c0.B.slice(14,28),q:c0.B.slice(28)},o={st:true,base,em:!!c0.s,z:0,mass:0,J:0,XN:0,visc:0};
+ if(m0.l==null){o.blocked=true;o.lam=0;return o}const col=fi=>{const P=[];for(const b of CB){const c=D[k+b+'_'+CF[fi]],m=c&&has(c);if(m&&m.l!=null&&c.s===c0.s&&!(c.p&&mode!==3&&mode!==5))P.push([b,m.l])}if(!P.length)return null;if(P.length===1)return P[0][1];let i=0;while(i<P.length-2&&P[i+1][0]<Bo)i++;return P[i][1]+(P[i+1][1]-P[i][1])*(Bo-P[i][0])/(P[i+1][0]-P[i][0])};const u=col(f),v=col(f+1);o.lam=u==null?v:v==null?u:lerp(u,v,tf);
+ o.grow=o.lam<0;o.ms=m0.h;o.par=m0.c;o.sgn=m0.g;o.p=m0.p;o.d=m0.d;return o}
+const visc=(o)=>{const w=2*PI*hz(o.lam);return Math.sqrt(NU/(8*w))/tube()*o.visc};
+const zeta=(o,mode,k,eta)=>mode===6?.02:visc(o)+o.J*Math.sqrt(Math.max(eta,0));
+const ang=(o,q,th)=>{const m=o.ms[q],s=o.sgn?Math.sign(Math.cos(th)):1;return(o.par==='c'?Math.cos(m*th):Math.sin(m*th))*s};
+/* ---------- 3D ---------- */
+const NT=160,NX=14,NB=18;let gl=null;
+function init3(){const cv=$('gl');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('say').textContent='This browser cannot draw the 3D tank. The flat views below still work.';return}
+ R.setPixelRatio(Math.min(2,devicePixelRatio||1));const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);sc.add(new THREE.HemisphereLight(0xffffff,0x9a8fc0,.85));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(3,-4,8);sc.add(dl);
+ const root=new THREE.Group();sc.add(root);
+ const mk=(nv,idx,mat,order)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(nv*3).fill(1),3));g.setIndex(idx);const m=new THREE.Mesh(g,mat);m.renderOrder=order;m.frustumCulled=false;root.add(m);return m};
+ const grid=(n,skip)=>{const I=[];for(let t=0;t<NT;t++)for(let i=0;i<n-1;i++){if(i===skip)continue;const a=t*n+i,b=((t+1)%NT)*n+i;I.push(a,b,a+1,b,b+1,a+1)}return I};
+ const surf=mk(NT*NX,grid(NX),new THREE.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:.74,depthWrite:false,side:THREE.DoubleSide,shininess:60,specular:0x555566}),3);
+ const body=mk(NT*NB,grid(NB),new THREE.MeshPhongMaterial({color:0x6a3fd0,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false,shininess:20}),2);
+ const glass=new THREE.Mesh(new THREE.TorusGeometry(1,.3,8,8),new THREE.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,shininess:120,specular:0xffffff}));glass.renderOrder=4;root.add(glass);
+ const baf=new THREE.Group();root.add(baf);const arrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0x888888,.35,.22);sc.add(arrow);
+ gl={R,sc,cam,root,surf,body,glass,baf,arrow,az:-1.15,el:.72,key:''};
+ let d=null;cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY,gl.az,gl.el];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(d){gl.az=d[2]-(e.clientX-d[0])*.008;gl.el=clamp(d[3]+(e.clientY-d[1])*.006,.08,1.5);dirty=true}});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>d=null);
+ cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){gl.az+=k[0];gl.el=clamp(gl.el+k[1],.08,1.5);dirty=true;e.preventDefault()}})}
+function buildTank(){if(!gl)return;const key=[S.A,S.baf,S.h].join();if(gl.key===key)return;gl.key=key;const A=S.A;gl.glass.geometry.dispose();gl.glass.geometry=new THREE.TorusGeometry(A,1.02,28,90);
+ while(gl.baf.children.length){const c=gl.baf.children.pop();c.geometry.dispose()}gl.baf.children.length=0;const zb=ZB[S.h];if(S.baf==='n')return;
+ const mat=new THREE.MeshPhongMaterial({color:new THREE.Color(S.baf==='q'?'#d9661f':'#0a8f86'),emissive:new THREE.Color(S.baf==='q'?'#401800':'#00403b'),side:THREE.DoubleSide});
+ if(S.baf==='r'){const pos=[],I=[];for(let t=0;t<=120;t++){const a=t/120*2*PI;for(const z of[-1,zb])pos.push(A*Math.cos(a),A*Math.sin(a),z);if(t<120){const q=t*2;I.push(q,q+2,q+1,q+2,q+3,q+1)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.renderOrder=1;gl.baf.add(m)}
+ else for(let q=0;q<4;q++){const sh=new THREE.Shape(),a0=Math.asin(zb);for(let i=0;i<=40;i++){const a=a0-(PI+2*a0)*i/40;i?sh.lineTo(Math.cos(a),Math.sin(a)):sh.moveTo(Math.cos(a),Math.sin(a))}const g=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});g.translate(0,0,-.03);g.rotateX(PI/2);g.translate(A,0,0);g.rotateZ(q*PI/2);const m=new THREE.Mesh(g,mat);m.renderOrder=1;gl.baf.add(m)}}
+const CT=Array.from({length:NT},(_,t)=>(t+.5)/NT*2*PI), hBuf=new Float32Array(NT*NX);
+function surfaceH(parts){hBuf.fill(0);for(const[o,a]of parts)if(o&&o.p&&a)for(let q=0;q<o.ms.length;q++)for(let t=0;t<NT;t++){const c=ang(o,q,CT[t])*a;if(c)for(let i=0;i<NX;i++)hBuf[t*NX+i]+=o.p[q*14+i]*c}return hBuf}
+const FX=Array.from({length:14},(_,i)=>i<7?-(1-i/6):(i-7)/6);
+function basis(){if(ST()&&cur&&cur.base){const b=cur.base;return{x:b.x,z:b.z,nx:b.q.map(q=>-Math.sin(q)),nz:b.q.map(q=>Math.cos(q)),st:true}}const X=Math.sqrt(1-cur.z*cur.z);return{x:FX.map(f=>f*X),z:FX.map(()=>cur.z),nx:FX.map(()=>0),nz:FX.map(()=>1)}}
+/* surface point i for displacement h: contact points stay on the tube wall */
+function sp(B,i,h){if(!B.st){const z=clamp(B.z[i]+h,-.985,.985);return[FX[i]*Math.sqrt(1-z*z),z]}let x=B.x[i]+B.nx[i]*h,z=B.z[i]+B.nz[i]*h,q=Math.hypot(x,z);if(i===0||i===13){if(Math.hypot(B.x[i],B.z[i])>.97){x/=q;z/=q}}else if(q>.985){x*=.985/q;z*=.985/q}return[x,z]}
+function draw3(H,B,shift,amp){if(!gl)return;const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(gl.w!==w||gl.h!==h){gl.w=w;gl.h=h;gl.R.setSize(w,h,false);gl.cam.aspect=w/h}
+ const A=S.A,ps=gl.surf.geometry.attributes.position.array,cs=gl.surf.geometry.attributes.color.array,pb=gl.body.geometry.attributes.position.array;
+ for(let t=0;t<NT;t++){const c=Math.cos(CT[t]),s=Math.sin(CT[t]);let a1=0,a0=0;
+  for(let i=0;i<NX;i++){const j=t*NX+i,P=sp(B,i,H[j]),x=P[0],z=P[1],q=clamp(H[j]/(amp||.2),-1,1)*.5+.5;if(i===0)a1=Math.atan2(z,x);if(i===13)a0=Math.atan2(z,x);ps[j*3]=(A+x)*c;ps[j*3+1]=(A+x)*s;ps[j*3+2]=z;cs[j*3]=lerp(.24,.80,q);cs[j*3+1]=lerp(.10,.68,q);cs[j*3+2]=lerp(.52,1,q)}
+  if(a1>0)a1-=2*PI;if(a0<-PI/2)a0+=2*PI;for(let i=0;i<NB;i++){const a=lerp(a0,a1,i/(NB-1)),j=t*NB+i;pb[j*3]=(A+Math.cos(a))*c;pb[j*3+1]=(A+Math.cos(a))*s;pb[j*3+2]=Math.sin(a)}}
+ for(const m of[gl.surf,gl.body]){m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}gl.surf.geometry.attributes.color.needsUpdate=true;
+ gl.root.position.x=shift;gl.arrow.visible=S.mot==='shake';gl.arrow.position.set(A+1.25,0,0);gl.arrow.setLength(.35+.5*Math.abs(shift/.12),.3,.2);gl.arrow.setDirection(new THREE.Vector3(shift<0?-1:1,0,0));
+ const half=Math.tan(16*PI/180),D=(A+1.15)/Math.min(half*1.0,half*gl.cam.aspect)*1.06;gl.cam.position.set(D*Math.cos(gl.el)*Math.cos(gl.az),D*Math.cos(gl.el)*Math.sin(gl.az),D*Math.sin(gl.el));gl.cam.up.set(0,0,1);gl.cam.lookAt(0,0,.12);gl.cam.updateProjectionMatrix();gl.R.render(gl.sc,gl.cam)}
+/* ---------- flat views ---------- */
+function ctx(id,hgt){const c=$(id),w=c.clientWidth,d=Math.min(2,devicePixelRatio||1);c.style.height=hgt+'px';if(c.width!==Math.round(w*d)||c.height!==Math.round(hgt*d)){c.width=Math.round(w*d);c.height=Math.round(hgt*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,hgt);return[x,w]}
+let C={};const colors=()=>C={w:css('--water'),wl:css('--waterlt'),q:css('--quarter'),r:css('--ring'),l:css('--line'),m:css('--mut'),i:css('--ink'),p:css('--panel')};
+function dots(x,list,sx,sz){for(const p of list){const k=Math.min(1,.17/(Math.hypot(p[4]*sx,p[5]*sz)/sz||1));if(k<1)for(let i=2;i<6;i++)p[i]*=k}x.lineWidth=1.4;x.strokeStyle=C.w;x.globalAlpha=.42;x.beginPath();for(const p of list){x.moveTo(p[0]-p[4]*sx,p[1]+p[5]*sz);x.lineTo(p[0]+p[4]*sx,p[1]-p[5]*sz)}x.stroke();x.globalAlpha=1;x.fillStyle=C.w;for(const p of list){x.beginPath();x.arc(p[0]+p[2]*sx,p[1]-p[3]*sz,2.1,0,7);x.fill()}}
+function drawUn(parts,H,B){const[x,w]=ctx('un',210),L=8,Rr=8,T=10,Bm=178,sx=(w-L-Rr)/(2*PI),sz=(Bm-T)/2,Y=z=>Bm-(z+1)*sz,Xx=t=>L+t*sx,zb=ZB[S.h],x0=S.baf==='r'?.3:0,zm=-Math.sqrt(1-x0*x0),col=S.baf==='r'?9:7,top=t=>sp(B,col,H[t*NX+col])[1],z0=topAt(B,x0||1e-3);
+ x.fillStyle=C.wl;x.globalAlpha=.45;x.beginPath();x.moveTo(Xx(0),Bm);for(let t=0;t<NT;t++)x.lineTo(Xx(t?CT[t]:0),Y(top(t)));x.lineTo(Xx(2*PI),Y(top(NT-1)));x.lineTo(Xx(2*PI),Bm);x.fill();x.globalAlpha=1;
+ if(S.baf==='r'){x.fillStyle=C.r;x.globalAlpha=.16;x.fillRect(Xx(0),Y(zb),2*PI*sx,Bm-Y(zb));x.globalAlpha=1;x.fillRect(Xx(0),Y(zb)-1,2*PI*sx,2)}
+ x.strokeStyle=C.l;x.lineWidth=1.5;x.strokeRect(Xx(0),Y(1),2*PI*sx,2*sz);
+ const P=[];for(let j=0;j<6;j++)for(let i=0;i<48;i++){const m=i<24,ii=m?i:47-i,th=(i+.5)*2*PI/48;let u=0,v=0,U=0,V=0;for(const[o,a,am]of parts)if(o&&o.d){const q=120+(j*24+ii)*2,su=m?1:(o.par==='c'?-1:1),sv=m?1:(o.par==='c'?1:-1),du=o.d[q]*su,dv=o.d[q+1]*sv;u+=du*a;v+=dv*a;U+=du*am;V+=dv*am}P.push([Xx(th),Y(zm+(z0-zm)*(j+.5)/6),u,v,U,V])}
+ dots(x,P,sx/S.A,sz);if(S.baf==='q'){x.fillStyle=C.q;for(let q=0;q<=4;q++){const X=Xx(q*PI/2);x.fillRect(X-(q===4?4:q?2:0),Y(zb),4,Bm-Y(zb))}}
+ x.fillStyle=C.m;x.font='12px system-ui';for(let q=0;q<=4;q++){x.textAlign=q?q===4?'right':'center':'left';x.fillText(q*90+'°',Xx(q*PI/2),198)}}
+function topAt(B,x){let k=0;while(k<12&&B.x[k+1]<x)k++;const d=B.x[k+1]-B.x[k];return d>1e-6?lerp(B.z[k],B.z[k+1],clamp((x-B.x[k])/d,0,1)):B.z[k]}
+function drawCr(parts,B){const[x,w]=ctx('cr',280),R=Math.min(128,w/2-14),cx=w/2,cy=138,Yy=z=>cy-z*R,Xx=v=>cx+v*R,zb=ZB[S.h],H=new Float32Array(NX),t0=S.mot==='mode'&&S.mode===2?PI/4:0;
+ for(const[o,a]of parts)if(o&&o.p)for(let q=0;q<o.ms.length;q++){const c=ang(o,q,t0+1e-6)*a;for(let i=0;i<NX;i++)H[i]+=o.p[q*14+i]*c}
+ x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.fillStyle=C.wl;x.globalAlpha=.45;x.beginPath();const Pp=[];for(let i=0;i<NX;i++)Pp.push(sp(B,i,H[i]));let aL=Math.atan2(Pp[0][1],Pp[0][0]),aR=Math.atan2(Pp[13][1],Pp[13][0]);if(aL>0)aL-=2*PI;if(aR<-PI/2)aR+=2*PI;Pp.forEach((p,i)=>i?x.lineTo(Xx(p[0]),Yy(p[1])):x.moveTo(Xx(p[0]),Yy(p[1])));for(let i=0;i<=30;i++){const a=lerp(aR,aL,i/30);x.lineTo(Xx(1.02*Math.cos(a)),Yy(1.02*Math.sin(a)))}x.fill();x.globalAlpha=1;
+ if(S.baf==='q'){x.fillStyle=C.q;x.globalAlpha=.14;x.fillRect(Xx(-1),Yy(zb),2*R,R*2);x.globalAlpha=1;x.fillRect(Xx(-1),Yy(zb)-1,2*R,2)}
+ const P=[];for(let j=0;j<6;j++){for(let i=0;i<10;i++){const s=(i+.5)/5-1;let px,z;if(B.st){let L=9,R=-9;for(const v of B.x){L=Math.min(L,v);R=Math.max(R,v)}px=L+(R-L)*(.03+.094*(i+.5));const b=-Math.sqrt(1-px*px);z=b+(Math.max(topAt(B,px),b+.02)-b)*(j+.5)/6}else{z=-1+(B.z[0]+1)*(j+.5)/6;px=.94*s*Math.sqrt(1-z*z)}let u=0,v=0,U=0,V=0;for(const[o,a,am]of parts)if(o&&o.d){const q=(j*10+i)*2;u+=o.d[q]*a;v+=o.d[q+1]*a;U+=o.d[q]*am;V+=o.d[q+1]*am}P.push([Xx(px),Yy(z),u,v,U,V])}}
+ dots(x,P,R,R);if(S.baf==='r'){x.fillStyle=C.r;x.fillRect(cx-2.5,Yy(zb),5,R*2)}x.restore();x.strokeStyle=C.m;x.lineWidth=2;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.fillStyle=C.m;x.font='12px system-ui';x.textAlign='left';x.fillText('← hole',2,16);x.textAlign='right';x.fillText('outside →',w-2,16)}
+/* ---------- charts ---------- */
+function nice(m){const p=10**Math.floor(Math.log10(m)),q=m/p;return(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*p}
+function chart(id,H,xr,yr,series,o){const W=Math.max(280,$(id).clientWidth||520),L=46,R=12,T=14,B=H-38,X=v=>L+(v-xr[0])/(xr[1]-xr[0])*(W-L-R),Y=v=>B-(v-yr[0])/(yr[1]-yr[0])*(B-T);let s='';
+ const st=nice((yr[1]-yr[0])/4);for(let v=yr[0];v<=yr[1]*1.0001;v+=st)s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${+v.toPrecision(3)}</text>`;
+ for(const v of o.xt)s+=`<text x="${X(v)}" y="${B+16}" text-anchor="middle">${o.xf?o.xf(v):+v.toPrecision(3)}</text>`;s+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">${o.xl}</text>`;
+ for(const m of o.marks||[])s+=`<line x1="${X(m[0])}" x2="${X(m[0])}" y1="${T}" y2="${B}" stroke="var(--mut)" stroke-dasharray="2 4" opacity=".6"/><text x="${X(m[0])+4}" y="${T+9}">${m[1]}</text>`;
+ for(const q of series){if(q.p.length>1)s+=`<polyline fill="none" stroke="var(${q.c})" stroke-width="${q.on?3.5:2}" stroke-linejoin="round" ${q.dash?`stroke-dasharray="${q.dash}"`:''} points="${q.p.map(p=>X(p[0]).toFixed(1)+','+Y(clamp(p[1],yr[0],yr[1])).toFixed(1)).join(' ')}"/>`;if(q.dots)q.p.forEach((p,i)=>s+=`<circle cx="${X(p[0])}" cy="${Y(clamp(p[1],yr[0],yr[1]))}" r="${i===q.hot?7:4}" fill="var(${q.c})"/>`)}
+ if(o.dot)s+=`<circle cx="${X(o.dot[0])}" cy="${Y(clamp(o.dot[1],yr[0],yr[1]))}" r="7" fill="var(--water)" stroke="var(--panel)" stroke-width="2"/>`;$(id).setAttribute('viewBox',`0 0 ${W} ${H}`);$(id).innerHTML=s;return{W,inv:px=>xr[0]+(px-L)/(W-L-R)*(xr[1]-xr[0])}}
+const key=(id,ks)=>$(id).innerHTML=ks.map(k=>`<span><i style="background:var(${BC[k]})"></i>${BN[k]}</span>`).join('');
+/* ---------- state to screen ---------- */
+let cur=null,all={},eta={},vel={},phase=0,inv1=null,dirty=true,fmax=6;
+const tst=()=>{if(ST()){S.A=2.0645;S.h=2;S.mot='mode'}else S.g=Math.max(S.g,.05)};
+const fg=g=>g>=.0995?g.toFixed(2):g>=.00995?g.toFixed(3):g<=1e-6?'0':g.toFixed(4);
+const isStu=()=>S.A===2.0645&&Math.abs(S.od-.095)<1e-6;
+const vol=()=>2*PI*PI*S.A*tube()**3;
+const fmtHz=f=>f<.095?f.toFixed(3):f<9.95?f.toFixed(2):f.toFixed(1);
+function resp(k,f){const z=zof(S.fill/100),r=tube(),a=S.sh/1000*S.g*G0,W=2*PI*f;let re=0,im=0;for(const m of[1,4,6]){const o=get(S.A,k,S.h,m,z);if(!o||o.blocked||!o.XN)continue;const w=2*PI*hz(o.lam);let e=.02,A2=0;for(let i=0;i<14;i++){const ze=zeta(o,m,k,e);A2=o.lam*a*o.XN/Math.hypot(w*w-W*W,2*ze*w*W)/r;e=.5*(e+Math.min(A2,2))}const ze=zeta(o,m,k,e),F=o.lam*a*o.XN/r,d=(w*w-W*W)**2+(2*ze*w*W)**2;let edge=0;for(let q=0;q<o.ms.length;q++)edge+=o.p[q*14+13]*ang(o,q,1e-6);re+=F*edge*(w*w-W*W)/d;im+=F*edge*2*ze*w*W/d}return Math.hypot(re,im)}
+function refresh(){tst();const z=zof(S.fill/100),r=tube();all={};for(const m of[1,2,3,4,5,6]){const o=get(S.A,S.baf,S.h,m,z,true);if(o)all[m]=o}if(!all[S.mode])S.mode=1;cur=all[S.mode];const o=cur,ml=vol()*S.fill/100*1e6;
+ for(const[id,k]of[['baf','baf'],['mot','mot']])for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===S[k]));for(const b of $('prop').children)b.setAttribute('aria-pressed',String(+b.dataset.v===S.A));
+ $('modebox').hidden=S.mot!=='mode';$('shakebox').hidden=S.mot!=='shake';$('hbox').hidden=S.baf==='n';$('h').disabled=ST();$('motbox').hidden=ST();$('edgebox').hidden=!ST();for(const id of['st','edge'])for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===S[id]));for(const b of $('prop').children)b.disabled=ST();$('gt').children[4].hidden=$('gt').children[5].hidden=!ST();
+ $('fill').value=S.fill;$('fillo').textContent=S.fill.toFixed(0)+'% full, '+(ml<1000?ml.toFixed(0)+' mL':ml<1e6?(ml/1000).toFixed(ml<1e4?1:0)+' L':(ml/1e6).toFixed(1)+' m³');$('fillt').hidden=!isStu();
+ $('g').value=ST()?(S.g<=1e-6?0:Math.round(20+Math.log(S.g/.001)/Math.log(1800)*980)):Math.round(Math.log(S.g/.05)/Math.log(36)*1000);$('go').textContent=fg(S.g)+' g';$('h').value=S.h;$('ho').textContent=Math.round((ZB[S.h]+1)*50)+'% of the tube'+(isStu()?', '+((ZB[S.h]+1)*15.5).toFixed(1)+' mm':'');
+ $('size').value=Math.round(Math.log(S.od/.095)/Math.log(5/.095)*1000);$('sizeo').textContent=S.od<1?(S.od*1000).toFixed(0)+' mm':S.od.toFixed(2)+' m';$('amp').value=S.amp;$('ampo').textContent=S.amp+'% of tube radius';$('sh').value=S.sh;$('sho').textContent=(S.sh/10).toFixed(1)+'% of gravity';
+ // mode buttons
+ for(const b of $('modes').children){const m=+b.dataset.v,q=all[m];b.hidden=!q;b.setAttribute('aria-pressed',String(m===S.mode));b.querySelector('span').firstChild.textContent=S.baf==='q'?NAMES[m]:{2:'Twice around the ring',3:'Twice around, turned 45°'}[m]||NAMES[m];if(q)b.querySelector('small').textContent=q.blocked?'blocked':q.none?'not solved':q.grow?'runs away':fmtHz(hz(q.lam))+' Hz'}
+ // sentence
+ const sm=get(S.A,'n',0,S.mode===6?1:S.mode,z);let t='';
+ if(S.mot==='mode'){if(o.none){t=o.part?'At this gravity the water surface dips below part of the wall tops, so the water is only partly cut off. This solver cannot handle that case. The resting shapes view shows where the water ends up.':'This liquid climbs the walls so far here that the solver found no simple resting surface. Try another fill level or gravity.';$('hz').textContent='Not solved';$('per').textContent=''}
+  else if(ST()&&!o.blocked)t=sayST(o);else if(o.blocked)t=S.baf==='q'?'The water is lower than the walls, so it sits in four separate pools. This pattern needs water to pass from pool to pool, and it cannot.':'The water is lower than the ring, so the inner and outer channels are separate. This pattern needs water to cross between them, and it cannot.';
+  else{const f=hz(o.lam),f0=hz(sm.lam),d=(f/f0-1)*100;$('hz').textContent=fmtHz(f)+' Hz';$('per').textContent='one swing every '+(1/f<10?(1/f).toFixed(2):(1/f).toFixed(0))+' s';
+   if(S.baf==='n')t={1:'The whole body of water piles up on one side, then the other. This is the slowest wave, it moves the most liquid, and it pushes the tank sideways.',2:'Two crests and two troughs swap places around the ring. The pushes cancel, so the tank feels no net side force.',3:'The same two-crest wave, turned an eighth of the way around. Add the four walls to see why the direction matters.',4:'Water crosses the narrow channel, climbing the outer wall on one side while it climbs the inner wall on the other. It is quick and it still pushes the tank sideways.',5:'Water moves toward the hole and back out, everywhere in step. The pushes cancel around the ring.'}[S.mode];
+   else if(S.mode===6)t='The walls create this one. Water rocks end to end inside each quarter'+(o.em?', and together the four pools still push the tank sideways.':'. Now that water covers the walls, it pushes the tank only weakly.');
+   else if(Math.abs(d)<.6)t=S.baf==='q'?'The walls leave this pattern alone. Water at each wall only moves up and down or runs beside it, so nothing has to cross.':'The ring barely touches this pattern. Water runs along the ring, and very little crosses it.';
+   else t=(S.baf==='q'?(o.em?'The water sits in four separate pools. ':'Water has to squeeze over the walls. '):(o.em?'The ring stands above the water and splits it into two channels. ':S.mode<4?'Most of the water runs along the ring, so the effect is small. ':'Water has to squeeze over the ring. '))+`The pattern ${d<0?'slows':'speeds up'} from ${fmtHz(f0)} to ${fmtHz(f)} Hz`+(o.em?'.':`, and drag at the baffle edge raises its damping by an estimated factor of ${Math.max(1,zeta(o,S.mode,S.baf,S.amp/100)/visc(o)).toFixed(zeta(o,S.mode,S.baf,S.amp/100)/visc(o)<3?1:0)}.`)}
+  if(o.blocked){$('hz').textContent='Blocked';$('per').textContent='this wave cannot form'}}
+ $('say').dataset.t=t;if(S.mot==='mode')$('say').textContent=t;
+ // surface tension
+ if(ST()){$('warn').hidden=!(S.st==='10'&&S.baf==='q');$('warn').textContent='This liquid also climbs the corners where the walls meet the tank. The wave solver leaves that out, so treat these numbers as rough.'}else{
+ const Bo=RHO*S.g*G0*r*r/SIG,w=$('warn');w.hidden=Bo>=10;w.textContent=Bo<3?`Surface tension now competes with gravity in a tank this small (Bond number ${Bo.toFixed(1)}). Treat this picture as a rough guide only.`:`Surface tension is starting to matter in a tank this small (Bond number ${Bo.toFixed(1)}). Turn on surface tension above to see its effect.`;}
+ $('crosscap').textContent=S.mot==='mode'&&S.mode===2?'A cut halfway between two walls, at a crest.':S.baf==='q'?'A cut at one of the four walls. The shaded part is the wall, seen face on.':'A cut through the tube, at a crest.';
+ // chart 1
+ const M=S.mode,ser=[],pts=[];for(let f=10;f<=90.01;f+=1)pts.push(f);let ym=0;for(const k of['n','r','q']){const p=[];for(const f of pts){const q=get(S.A,k,S.h,M===6&&k!=='q'?0:M,zof(f/100));if(!q)continue;const v=hz(q.lam);p.push([f,v]);ym=Math.max(ym,v)}if(p.length)ser.push({p,c:BC[k],on:k===S.baf,dash:k==='r'&&k!==S.baf?'7 4':''})}
+ const ys=nice(ym/4);$('c1p').textContent=(M===6||S.baf==='q'?NAMES[M]:({2:'Twice around the ring',3:'Twice around the ring'}[M]||NAMES[M]))+'. A line at zero means the baffle stands above the water and blocks the wave. Tap to set the fill level.';
+ if(ST())chartST();else inv1=chart('c1',270,[10,90],[0,Math.ceil(ym/ys)*ys],ser.sort((a,b)=>a.on-b.on),{xt:[10,30,50,70,90],xl:'percent full',marks:isStu()?[[16.47,'25 mL'],[32.94,'50 mL'],[52.7,'80 mL']]:[],dot:[S.fill,hz(cur.lam)]});$('c1t').textContent=ST()?'Frequency (Hz) and gravity':'Frequency (Hz) and fill level';key('key1',M===6?['q']:['n','q','r']);
+ // shake slider
+ if(!ST()){const s1=get(S.A,'n',0,1,z),s4=get(S.A,'n',0,4,z);fmax=hz(s4.lam)*1.35;S.fs=clamp(S.fs,fmax*.03,fmax);$('fs').value=Math.round(S.fs/fmax*1000);$('fso').textContent=fmtHz(S.fs)+' Hz';
+ $('fst').innerHTML=[1,6,4].filter(m=>all[m]&&!all[m].blocked).map(m=>`<button data-f="${hz(all[m].lam)}">${{1:'Around',6:'Trapped',4:'Across'}[m]} ${fmtHz(hz(all[m].lam))} Hz</button>`).join('');
+ if(S.mot==='shake'){$('hz').textContent=fmtHz(S.fs)+' Hz';$('per').textContent='sideways shaking'}}
+ if($('adv').open&&!ST())advanced(z);for(const e of document.querySelectorAll('#adv .flatonly'))e.hidden=ST();$('stnote').hidden=!ST();save();dirty=true}
+const dbl=l=>Math.LN2/(2*PI*Math.abs(hz(l)));
+function sayST(o){const f=hz(o.lam),w=S.st==='80'?'water':'liquid',sm=getST('n',S.mode===6?3:S.mode,S.fill/100,bond()),name=S.mode;$('hz').textContent=o.grow?'Runs away':fmtHz(f)+' Hz';$('per').textContent=o.grow?'doubles every '+dbl(o.lam).toFixed(dbl(o.lam)<9.5?1:0)+' s':'one swing every '+(1/f<10?(1/f).toFixed(2):(1/f).toFixed(0))+' s';
+ if(o.grow)return({1:`This is no longer a wave. Surface tension pulls the ${w} toward the fuller side, gravity is too weak to pull it back, and the ${w} gathers in one place.`,4:`The two channels drain unevenly around the ring, and gravity is too weak to even them out.`}[name]||(S.baf==='q'&&o.em?`Inside each quarter the ${w} gathers at one end, and gravity is too weak to spread it out again. The walls keep it from going any farther.`:`The ${w} breaks into two gathered masses, and gravity is too weak to spread them out again.`));
+ let t=S.edge==='1'?'With its edge stuck to the wall, the surface behaves like a stretched skin and always springs back. ':'';if(S.baf!=='n'&&sm&&!sm.none&&!sm.blocked){const h=hz(sm.lam);t+=sm.grow?`Without a baffle this pattern would run away. Here it still swings back.`:Math.abs(f/h-1)<.01?'The baffle leaves this pattern alone.':`Without a baffle it would swing at ${fmtHz(h)} Hz.`}else if(S.edge==='0')t+=name<4&&S.baf==='n'?`Gravity is still strong enough to pull this pattern back, while surface tension works against it.`:`This pattern still swings back.`;return t}
+let invG=null;function chartST(){const M=S.mode,G=[],ser=[];for(let i=0;i<=70;i++)G.push(.001*1800**(i/70));let ym=0;const lx=g=>Math.log10(g);for(const k of['n','r','q']){const p=[];for(const g of G){const q=getST(k,M,S.fill/100,bond(g));if(!q||q.none)continue;const v=q.blocked?0:Math.max(0,hz(q.lam));p.push([lx(g),v]);ym=Math.max(ym,v)}if(p.length)ser.push({p,c:BC[k],on:k===S.baf,dash:k==='r'&&k!==S.baf?'7 4':''})}
+ ym=ym||1;const ys=nice(ym/4);$('c1p').textContent='At zero, the pattern runs away or a baffle blocks it. Tap to set gravity.';invG=chart('c1',270,[-3,lx(1.8)],[0,Math.ceil(ym/ys)*ys],ser.sort((a,b)=>a.on-b.on),{xt:[-3,-2,-1,0],xf:v=>({'-3':'0.001','-2':'0.01','-1':'0.1','0':'1'})[v],xl:'gravity, g',marks:[],dot:cur.none?null:[lx(Math.max(S.g,.001)),cur.blocked?0:Math.max(0,hz(cur.lam))]})}
+function advanced(z){let h='<thead><tr><th>Pattern</th><th>Hz</th><th>No baffle</th><th>Damping</th><th>Slosh mass</th></tr></thead><tbody>';for(const m in all){const o=all[m],s=m==6?null:get(S.A,'n',0,m,z);h+=`<tr><td>${S.baf==='q'?NAMES[m]:({2:'Twice around',3:'Twice around, turned'}[m]||NAMES[m])}</td><td>${o.blocked?'blocked':fmtHz(hz(o.lam))}</td><td>${s?fmtHz(hz(s.lam)):'none'}</td><td>${o.blocked?'':m==6?'no estimate':'≈'+(100*zeta(o,+m,S.baf,S.amp/100)).toPrecision(2)+'%'}</td><td>${o.blocked?'':o.mass<5e-4?'0':(100*o.mass).toFixed(o.mass<.1?1:0)+'%'}</td></tr>`}$('tab').innerHTML=h+'</tbody>';
+ const ser=[],cm2=tube()**2*1e4;let ym=0,xm=0;for(const k of['q','r']){const p=[];let hot=-1;ZB.forEach((zb,i)=>{if(zb>=z-.01||S.mode===6)return;const o=get(S.A,k,i,S.mode,z);const a=k==='r'?2*PI*S.A*(1+zb):4*(PI*frac(zb)),v=100*zeta(o,S.mode,k,S.amp/100);if(k===S.baf&&i===S.h)hot=p.length;p.push([a*cm2,v]);xm=Math.max(xm,a*cm2);ym=Math.max(ym,v)});ser.push({p,c:BC[k],dots:true,on:k===S.baf,hot})}
+ const none=get(S.A,'n',0,S.mode===6?1:S.mode,z),v0=100*visc(none);$('c2p').textContent=S.mode===6?'No damping estimate exists for the trapped pattern. Pick another one.':`${S.baf==='q'?NAMES[S.mode]:({2:'Twice around the ring',3:'Twice around, turned 45°'}[S.mode]||NAMES[S.mode])}. One dot for each baffle height that sits under water. The wall alone gives about ${v0.toPrecision(2)}%.`;
+ xm=xm||1;ym=ym||1;const xs=nice(xm*1.05/4),ys=nice(ym/4),xt=[];for(let v=0;v<=xm*1.06;v+=xs)xt.push(v);ser.push({p:[[0,v0],[xm*1.08,v0]],c:'--none',dash:'4 4'});chart('c2',260,[0,xm*1.08],[0,Math.ceil(ym/ys+.001)*ys],ser,{xt,xl:S.od<1?'baffle area, square centimeters':'baffle area, square centimeters'});key('key2',['n','q','r']);
+ const s3=[];let y3=0;for(const k of['n','r','q']){const p=[];for(let i=1;i<=170;i++){const f=fmax*i/170,v=100*resp(k,f);p.push([f,v]);y3=Math.max(y3,v)}s3.push({p,c:BC[k],on:k===S.baf})}y3=Math.min(y3,150);const y=nice(y3/4),xs3=nice(fmax/5),x3=[];for(let v=0;v<fmax;v+=xs3)x3.push(v);chart('c3',260,[0,fmax],[0,Math.ceil(y3/y)*y],s3,{xt:x3,xl:'shaking frequency, Hz',marks:S.mot==='shake'?[[S.fs,'now']]:[]});key('key3',['n','q','r'])}
+/* ---------- animation ---------- */
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,peak=0,said=0;phase=playing?0:0;
+function step(dt){const r=tube();if(S.mot==='mode'){if(cur&&!cur.blocked&&!cur.none){if(cur.grow){phase+=2*PI*Math.abs(hz(cur.lam))*dt;if(phase>Math.log(25)+.9*2*PI*Math.abs(hz(cur.lam)))phase=0}else phase+=2*PI*hz(cur.lam)*dt}return}
+ const W=2*PI*S.fs,a=S.sh/1000*S.g*G0;const n=clamp(Math.ceil(dt*fmax*60),1,400),h=dt/n;for(let i=0;i<n;i++){phase+=W*h;const acc=a*Math.sin(phase);for(const m of[1,4,6]){const o=all[m];if(!o||o.blocked||!o.XN){eta[m]=0;vel[m]=0;continue}const w=2*PI*hz(o.lam),e=eta[m]||0,v=vel[m]||0,A=Math.hypot(e,v/w),z=zeta(o,m,S.baf,A);const v2=v+h*(-w*w*e-2*z*w*v-o.lam*o.XN*acc/r);eta[m]=clamp(e+h*v2,-3,3);vel[m]=v2}}}
+function frame(ts){requestAnimationFrame(frame);if(!cur)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!playing&&!dirty)return;if(document.hidden)return;if(playing)step(dt*+$('speed').value);dirty=false;
+ if(S.tab!=='w')return;if(cur.none){return}const B=basis(),zc=B.z[7],room=Math.min(.24,(1+zc)*.38,(1-zc)*.6);let parts,shift=0;
+ if(S.mot==='mode')parts=cur.blocked?[]:[[cur,cur.grow?room*Math.min(1,.04*Math.exp(phase)):room*Math.cos(phase),room]];
+ else{let tot=0;for(const m of[1,4,6]){const o=all[m];if(o&&!o.blocked&&o.XN)tot+=Math.hypot(eta[m]||0,(vel[m]||0)/(2*PI*hz(o.lam)))}peak=Math.max(tot,peak*.995);const k=Math.min(3,room/Math.max(peak,1e-9));parts=[1,4,6].filter(m=>all[m]&&!all[m].blocked).map(m=>[all[m],(eta[m]||0)*k,Math.hypot(eta[m]||0,(vel[m]||0)/(2*PI*hz(all[m].lam)))*k]);shift=-.12*Math.sin(phase);
+  if(ts-said>500){said=ts;const p=100*resp(S.baf,S.fs);$('say').textContent=`Shaking sideways at ${(S.sh/10).toFixed(1)}% of gravity. Once settled, the wave at the outer wall reaches about ${p<1?p.toFixed(1):p.toFixed(0)}% of the tube radius`+(p>25?'. That is large enough that a real wave would steepen or break.':'.')}}
+ const H=surfaceH(parts);if(gl){buildTank();draw3(H,B,shift,room)}drawUn(parts,H,B);drawCr(parts,B)}
+/* ---------- controls ---------- */
+function icon(m){const a=[],R=[8,16];const n=48;let s='';for(let t=0;t<n;t++){const t0=t/n*2*PI,t1=(t+1.05)/n*2*PI,tm=(t0+t1)/2;for(let i=0;i<2;i++){const r0=i?12:8,r1=i?16:12,sg=i?1:-1;let v={1:Math.cos(tm),2:Math.sin(2*tm),3:Math.cos(2*tm),4:Math.cos(tm)*sg,5:sg,6:Math.cos(2*tm)*Math.sign(Math.cos(tm))}[m];const p=(r,t)=>(19+r*Math.cos(t)).toFixed(1)+' '+(19-r*Math.sin(t)).toFixed(1);s+=`<path d="M${p(r0,t0)}L${p(r1,t0)}L${p(r1,t1)}L${p(r0,t1)}Z" fill="var(--water)" opacity="${(.1+.9*(v+1)/2).toFixed(2)}"/>`}}return`<svg viewBox="0 0 38 38" aria-hidden="true">${s}</svg>`}
+$('modes').innerHTML=[1,2,3,4,5,6].map(m=>`<button data-v="${m}">${icon(m)}<span>x<small></small></span></button>`).join('');
+const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(b.dataset.v);refresh()}});
+const reset=()=>{peak=0};
+seg('baf',v=>{S.baf=v;reset()});seg('mot',v=>{S.mot=v;eta={};vel={};peak=0;phase=0});seg('modes',v=>{S.mode=+v;phase=0});
+seg('edge',v=>{S.edge=v;phase=0});$('st').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.v!=='0')await loadST(b.dataset.v);S.st=b.dataset.v;phase=0;peak=0;refresh()}catch(x){$('say').textContent='The surface-tension library did not load. Try again.'}});
+$('prop').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const A=+b.dataset.v;try{await load(A);S.A=A;if(A===2.75&&S.od<.1)S.od=1.524;refresh()}catch(x){$('say').textContent='That tank shape did not load. Check the connection and try again.'}});
+const tick=(id,L,f)=>{$(id).innerHTML=L.map(l=>`<button data-v="${l[1]}">${l[0]}</button>`).join('');seg(id,v=>f(+v))};
+tick('fillt',[['25 mL',16.47],['50 mL',32.94],['80 mL',52.7]],v=>S.fill=v);tick('gt',[['Moon',.166],['Mars',.38],['Earth',1],['Pull-up 1.8 g',1.8],['Flight 0.01 g',.01],['Zero',1e-6]],v=>S.g=v);tick('sizet',[['Student tank',.095],['NASA test tank, 60 in',1.524],['5 m',5]],v=>S.od=v);
+$('fill').oninput=e=>{S.fill=+e.target.value;refresh()};$('g').oninput=e=>{const v=+e.target.value;S.g=ST()?(v<20?1e-6:+(.001*1800**((v-20)/980)).toPrecision(3)):+(.05*36**(v/1000)).toPrecision(3);refresh()};$('h').oninput=e=>{S.h=+e.target.value;refresh()};
+$('size').oninput=e=>{S.od=.095*(5/.095)**(e.target.value/1000);refresh()};$('amp').oninput=e=>{S.amp=+e.target.value;refresh()};$('sh').oninput=e=>{S.sh=+e.target.value;peak=0;refresh()};$('fs').oninput=e=>{S.fs=Math.max(.03,e.target.value/1000)*fmax;refresh()};
+$('fst').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.fs=+b.dataset.f;refresh()}});
+$('c1').addEventListener('pointerdown',e=>{const r=$('c1').getBoundingClientRect();if(ST()){S.g=+clamp(10**invG.inv((e.clientX-r.left)/r.width*invG.W),.001,1.8).toPrecision(3);refresh();return}S.fill=clamp(Math.round(inv1.inv((e.clientX-r.left)/r.width*inv1.W)*2)/2,10,90);refresh()});
+const pl=()=>{$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',String(!playing))};$('play').onclick=()=>{playing=!playing;pl();dirty=true};pl();
+$('adv').addEventListener('toggle',()=>{if($('adv').open&&cur)refresh()});
+let lastW=0;new ResizeObserver(()=>{dirty=true;vdirty=true;if(cur&&innerWidth!==lastW){lastW=innerWidth;refresh()}}).observe(document.body);const th=()=>{colors();dirty=true;vdirty=true};matchMedia('(prefers-color-scheme: dark)').addEventListener('change',th);new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- volume viewer: ray marching through the simulated liquid, exact glass tube and baffles ---------- */
+const VS='#version 300 es\nin vec2 a;out vec2 u;void main(){u=a;gl_Position=vec4(a,0.,1.);}';
+const FS=`#version 300 es
+precision highp float;precision highp sampler3D;in vec2 u;out vec4 o;uniform sampler3D v0,v1;uniform float mx,A,ext,asp,foc;uniform int baf;uniform vec3 eye;uniform mat3 cam;uniform float dark;
+float tor(vec3 p){return length(vec2(length(p.xy)-A,p.z))-1.;}
+float bfl(vec3 p){if(baf==0)return 9.;float b=(baf==1?min(abs(p.x),abs(p.y)):abs(length(p.xy)-A))-.065;return max(b,p.z);}
+float liq(vec3 p){vec3 q=vec3(p.xy/ext,p.z)*.5+.5;return mix(texture(v0,q).r,texture(v1,q).r,mx)-.5;}
+vec3 gradT(vec3 p){vec2 r=p.xy;float l=length(r);vec3 d=vec3(r*(l-A)/l,p.z);return normalize(d);}
+void main(){vec3 d=normalize(cam*vec3(u.x*asp,u.y,-foc)),p=eye;float t=max(0.,length(eye)-A-1.3),tm=t+2.*A+3.5;vec3 L=normalize(vec3(.4,-.5,.9));
+ float path=0.,spec=0.,dif=1.,rim=0.;bool hit=false,seen=false,solid=false;vec3 bc=vec3(0);bool in0=false;float prevf=-1.;
+ for(int i=0;i<230;i++){p=eye+d*t;float s=tor(p);if(t>tm)break;if(s>0.){if(in0){vec3 n=gradT(p);rim+=.5*pow(1.-abs(dot(n,d)),3.);in0=false;prevf=-1.;}t+=max(s*.8,.012);continue;}
+  if(!in0){in0=true;vec3 n=gradT(p);rim+=pow(1.-abs(dot(n,d)),3.)+.6*pow(max(0.,dot(reflect(d,n),L)),60.);}
+  float b=bfl(p);if(b<0.){solid=true;float a0=t-.036,c0=t;for(int k=0;k<7;k++){float m=(a0+c0)*.5;bfl(eye+d*m)<0.?c0=m:a0=m;}p=eye+d*c0;vec3 e=vec3(.01,0,0);vec3 n=normalize(vec3(bfl(p+e.xyy)-bfl(p-e.xyy),bfl(p+e.yxy)-bfl(p-e.yxy),bfl(p+e.yyx)-bfl(p-e.yyx)));bc=(baf==1?vec3(.88,.42,.12):vec3(.05,.58,.54))*(.55+.5*max(0.,dot(n,L)));break;}
+  float st=clamp(b*.7,.006,.035),f=liq(p);
+  if(f>0.){if(!seen){seen=true;vec3 n;if(prevf>-.9&&prevf<=0.){float a=t-st,c=t;for(int k=0;k<5;k++){float m=(a+c)*.5;liq(eye+d*m)>0.?c=m:a=m;}vec3 h=eye+d*c;vec2 e=vec2(.05,0);n=-normalize(vec3(liq(h+e.xyy)-liq(h-e.xyy),liq(h+e.yxy)-liq(h-e.yxy),liq(h+e.yyx)-liq(h-e.yyx))+1e-5);hit=true;spec=pow(max(0.,dot(reflect(d,n),L)),28.)*.55;dif=.72+.45*max(0.,dot(n,L));}else{n=gradT(p);dif=.62+.4*max(0.,dot(n,L));}}path+=st;}
+  prevf=f;t+=st;}
+ vec3 bg=mix(vec3(.86,.83,.92),vec3(.13,.11,.2),dark);float bgA=0.;vec3 base=solid?bc:bg;vec3 w=mix(vec3(.62,.45,.98),vec3(.30,.13,.62),clamp(path*.55,0.,1.))*dif;float k=seen?1.-exp(-path*2.4-.35):0.;
+ vec3 c=mix(mix(base,w,k),mix(vec3(.42,.38,.55),vec3(.95),dark),min(rim,1.)*.4)+spec;float al=max(max(k,solid?1.:0.),min(rim,1.)*.45);o=vec4(c*al,al);}`;
+let G=null;const cam={az:-1.25,el:.95};
+function initG(){if(G!==null)return G;const cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!g)return G=false;const sh=(t,x)=>{const q=g.createShader(t);g.shaderSource(q,x);g.compileShader(q);if(!g.getShaderParameter(q,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(q));return q},P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,VS));g.attachShader(P,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(P);g.useProgram(P);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);const U={};for(const n of['v0','v1','mx','A','ext','asp','foc','baf','eye','cam','dark'])U[n]=g.getUniformLocation(P,n);const T=[0,1].map(i=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_3D,t);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_R,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_3D,k,v);return t});g.pixelStorei(g.UNPACK_ALIGNMENT,1);return G={cv,g,U,T}}
+/* movie: gzip of 4-bit frames, each stored as the XOR with the one before */
+async function gunzip(b){const st=new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function movie(o){const raw=await gunzip(o.d),fb=o.nx*o.nx*o.nz/2;for(let i=fb;i<raw.length;i++)raw[i]^=raw[i-fb];return{...o,raw,fb,d:null}}
+const buf=[null,null];function put3(k,m,i){const n=m.nx*m.nx*m.nz;if(!buf[k]||buf[k].length!==n)buf[k]=new Uint8Array(n);const B=buf[k],o=i*m.fb;for(let q=0;q<m.fb;q++){const v=m.raw[o+q];B[2*q]=(v&15)*17;B[2*q+1]=(v>>4)*17}const g=G.g;g.activeTexture(g.TEXTURE0+k);g.bindTexture(g.TEXTURE_3D,G.T[k]);g.texImage3D(g.TEXTURE_3D,0,g.R8,m.nx,m.nx,m.nz,0,g.RED,g.UNSIGNED_BYTE,B)}
+function drawV(cv,m,f){if(!initG()||!m)return;const g=G.g,U=G.U,d=Math.min(1.5,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(G.cv.width!==w||G.cv.height!==h){G.cv.width=w;G.cv.height=h}g.viewport(0,0,w,h);const i=clamp(Math.floor(f),0,m.n-1),j=Math.min(i+1,m.n-1);put3(0,m,i);put3(1,m,j);
+ const A=2.0645,ca=Math.cos(cam.az),sa=Math.sin(cam.az),ce=Math.cos(cam.el),se=Math.sin(cam.el),D=Math.max(9.6,9.6*1.32/(w/h)),e=[D*ce*ca,D*ce*sa,D*se];g.uniform1i(U.v0,0);g.uniform1i(U.v1,1);g.uniform1f(U.mx,f-i);g.uniform1f(U.A,A);g.uniform1f(U.ext,m.E);g.uniform1f(U.asp,w/h);g.uniform1f(U.foc,2.75);g.uniform1i(U.baf,m.b);g.uniform3f(U.eye,...e);g.uniformMatrix3fv(U.cam,false,[-sa,ca,0,-se*ca,-se*sa,ce,ce*ca,ce*sa,se]);g.uniform1f(U.dark,isDark()?1:0);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3);const x=cv.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(G.cv,0,0)}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const TN=['No baffle','Four walls','Center ring'];
+function trio(id,pre){$(id).innerHTML=TN.map((n,i)=>`<div class="tank"><h2>${n}</h2><canvas id="${pre}${i}" role="img" tabindex="0" aria-label="${n}: simulated liquid, seen in 3D. Arrow keys turn it."></canvas><p id="${pre}p${i}"></p></div>`).join('');for(let i=0;i<3;i++){const c=$(pre+i);let d=null;c.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY,cam.az,cam.el];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(d){cam.az=d[2]-(e.clientX-d[0])*.009;cam.el=clamp(d[3]+(e.clientY-d[1])*.007,-1.5,1.55);vdirty=true}});for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>d=null);c.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){cam.az+=k[0];cam.el=clamp(cam.el+k[1],-1.5,1.55);vdirty=true;e.preventDefault()}})}}
+let vdirty=true,RS=null,FL=null,ft=0,fplaying=false,flast=0;
+async function loadRest(){if(RS)return;const q=await(await fetch('rest.json')).json();RS={};for(const o of q)RS[[o.b,o.f,o.t,o.s].join()]=await movie(o)}
+const FS_={};async function loadSet(e){if(FS_[e])return;const a=[];for(let b=0;b<3;b++)a.push(await movie((await(await fetch((e==='1'?'flight_s':'flight_')+b+'.json')).json())[0]));FS_[e]=a}
+async function pickSet(){for(const b of $('fe').children)b.setAttribute('aria-pressed',String(b.dataset.v===S.fe));await loadSet(S.fe);if(FL)FL.m=FS_[S.fe];vdirty=true}
+async function loadFlight(){if(FL)return;await pickSet();const a=FS_[S.fe];const g=(await(await fetch('flight_g.json')).json());FL={m:a,g,T:(a[0].n-1)*a[0].dt};const v=$('fvid');v.onerror=()=>{v.onerror=null;v.src='flight12.mp4'};v.onloadeddata=()=>vdirty=true;try{v.src=URL.createObjectURL(await(await fetch('flight12.mp4')).blob())}catch(e){v.src='flight12.mp4'}}
+const kRest=b=>[b,S.rf,S.rt,S.rs].join();
+function restText(){for(const[id,k]of[['rf','rf'],['rt','rt'],['rs','rs']])for(const x of $(id).children)x.setAttribute('aria-pressed',String(x.dataset.v===S[k]));let g=0;for(let b=0;b<3;b++){const m=RS&&RS[kRest(b)];$('rcp'+b).textContent=m?m.say:'This case is still being computed.'}$('rsay').textContent=RSAY[[S.rf,S.rt,S.rs].join()]||'';vdirty=true;save()}
+async function showTab(){for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.v===S.tab));$('vw').hidden=S.tab!=='w';$('vr').hidden=S.tab!=='r';$('vf').hidden=S.tab!=='f';save();dirty=true;vdirty=true;if(S.tab==='w')return;if(S.tab==='f'){cam.az=Math.PI/2;cam.el=1.12}else{cam.az=-1.25;cam.el=.95}const say=$(S.tab==='r'?'rsay':'fsay');if(!initG()){say.textContent='This browser cannot draw the 3D liquid (it needs WebGL 2). A current version of Chrome, Edge, Firefox or Safari can.';return}try{if(S.tab==='r'){if(!RS)say.textContent='Loading the shapes…';await loadRest();restText()}else{await loadFlight();vdirty=true}}catch(e){console.error(e);say.textContent='The simulation data did not load. Reload the page to try again.'}}
+function gtrace(){const[x,w]=ctx('gtr',230),L=44,R=8,T=FL.T,Xx=t=>L+t/T*(w-L-R),P=[[14,96,-.2,2],[128,206,-.04,.04]];x.font='12px system-ui';x.lineWidth=1;for(const[a,b,lo,hi]of P){x.strokeStyle=C.l;x.fillStyle=C.m;x.textAlign='right';for(const v of hi>1?[0,1,2]:[-.04,0,.04]){const y=b-(v-lo)/(hi-lo)*(b-a);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(String(v),L-6,y+4)}}
+ x.textAlign='left';x.fillText('g, floor to ceiling',L+4,10);[['up/down','--water'],['front/back','--quarter'],['side to side','--ring']].forEach((k,i)=>{x.fillStyle=css(k[1]);x.fillText(k[0],L+4+i*88,122)});x.save();x.beginPath();x.rect(L,0,w-L-R,210);x.clip();const g=FL.g;[[P[0],3,C.w],[P[1],3,C.w],[P[1],1,C.q],[P[1],2,C.r]].forEach(([[a,b,lo,hi],k,c])=>{x.save();x.beginPath();x.rect(L,a-3,w,b-a+6);x.clip();x.strokeStyle=c;x.lineWidth=1.6;x.beginPath();let on=false;g.forEach(p=>{if(p[0]>T)return;const y=b-(p[k]-lo)/(hi-lo)*(b-a);if(hi<1&&Math.abs(p[3])>.12){on=false;return}on?x.lineTo(Xx(p[0]),y):x.moveTo(Xx(p[0]),y);on=true});x.stroke();x.restore()});x.restore();x.strokeStyle=C.i;x.lineWidth=2;x.beginPath();x.moveTo(Xx(ft),8);x.lineTo(Xx(ft),206);x.stroke();x.fillStyle=C.m;x.textAlign='center';for(let t=0;t<=T;t+=5)x.fillText(t+' s',Xx(t),224)}
+function vframe(ts){requestAnimationFrame(vframe);if(document.hidden||S.tab==='w')return;const dt=Math.min(.1,(ts-flast)/1000||0);flast=ts;if(S.tab==='r'){if(vdirty&&RS){vdirty=false;for(let b=0;b<3;b++)drawV($('rc'+b),RS[kRest(b)],0)}return}
+ if(!FL)return;const v=$('fvid');if(fplaying){ft+=dt*+$('fspeed').value;if(ft>=FL.T){ft=FL.T;setPlay(false)}vdirty=true}if(!vdirty)return;vdirty=false;$('ft').value=Math.round(ft/FL.T*1000);for(let b=0;b<3;b++)drawV($('fc'+b),FL.m[b],ft/FL.m[b].dt);gtrace();const g=FL.g.reduce((a,p)=>Math.abs(p[0]-ft)<Math.abs(a[0]-ft)?p:a);for(let b=0;b<3;b++)$('fcp'+b).textContent=fcap(b,ft,g);if(v.readyState>0){const vt=Math.min(ft,(v.duration||99)-.05);if(!fplaying||Math.abs(v.currentTime-vt)>.25)v.currentTime=vt}}
+function setPlay(p){fplaying=p;$('fplay').textContent=p?'Pause':'Play';const v=$('fvid');v.playbackRate=+$('fspeed').value;p?v.play().catch(()=>{}):v.pause()}
+trio('rtrio','rc');trio('ftrio','fc');$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.v;setPlay(false);showTab()}});
+for(const k of['rf','rt','rs'])$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;restText()}});
+$('fe').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.fe=b.dataset.v;save();pickSet().catch(()=>{$('fsay').textContent='That simulation did not load. Try again.'})}});
+$('fplay').onclick=()=>{if(!FL)return;if(ft>=FL.T-.01)ft=0;setPlay(!fplaying);vdirty=true};$('ft').oninput=e=>{if(FL){ft=e.target.value/1000*FL.T;$('fvid').currentTime=ft;vdirty=true}};$('fspeed').onchange=()=>setPlay(fplaying);requestAnimationFrame(vframe);
+const RSAY={};{const g='Once the liquid has gathered it stays gathered in every tank. No baffle pulls it apart.';for(const f of['0.1647','0.3294','0.527'])for(const t of['80','10'])RSAY[[f,t,'1'].join()]=g;
+RSAY['0.1647,80,2']='A slight tilt is enough. Without a baffle the water gathers within about 4 seconds. The four walls cut it into separate pools. The center ring slows the gathering to about 12 seconds.';RSAY['0.3294,80,2']='Without a baffle most of the water is in one mass within about 4 seconds. The four walls split it into several pools. The center ring slows it down, and it ends up as two masses.';RSAY['0.527,80,2']='The water breaks into one large mass and a smaller one. With the four walls the two are closer to equal.';
+const w='A liquid that wets the walls, as most propellants do, clings to the tube and stays spread around the ring for many seconds. This is the biggest difference between the students’ water and a real propellant.';RSAY['0.1647,10,2']=w+' With so little liquid, the four walls draw it up into their corners.';RSAY['0.3294,10,2']=w;RSAY['0.527,10,2']=w}
+function fcap(b,t,g){const T0=2.8;if(t<T0-.6)return'The aircraft noses over and gravity fades. The water still lies along the floor.';if(t<T0+.4)return'Zero g begins.';return FC[b](t)}
+const FC=[t=>S.fe==='0'?(t<4.2?'The water runs to the tail side.':'One plug with flat ends. Nothing holds it, so it wanders most of the way around the ring.'):t<4.2?'The water runs to the tail side.':t<11.3?'One plug with flat ends, held almost in place by its own edges.':t<14.8?'The sideways push grows strong enough, and the plug slips.':'It catches again and barely moves.',
+t=>S.fe==='0'?(t<4.2?'Water piles up inside each quarter.':'Each quarter holds on to its water, except where some spilled over the wall nearest the tail.'):t<12.3?'Each quarter holds on to its water.':t<15?'One quarter spills over the wall nearest the tail.':'One quarter has emptied into its neighbor. The other two kept their water.',
+t=>S.fe==='0'?(t<4.2?'The water runs to the tail side here too.':'At this fill the ring makes little difference: one plug, straddling the ring.'):t<5.5?'The water gathers here too, a little more slowly.':t<11.3?'One plug, straddling the ring and nearly still.':t<16?'It slips along with the one in the smooth tank.':'It catches again and barely moves.'];/*TEXT*/
+colors();if(window.THREE)init3();
+(async()=>{await load(S.A);if(S.st!=='0')await loadST(S.st)})().then(()=>{showTab();refresh();requestAnimationFrame(frame);const z=S.A;setTimeout(()=>[2.0645,2.75,1.5,4].filter(a=>a!==z).reduce((p,a)=>p.then(()=>load(a)).catch(()=>{}),Promise.resolve()),1500)}).catch(e=>{$('say').textContent='The mode library did not load. Reload the page to try again.';console.error(e)});
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acoustic Bubble Lab</title>
+<meta name="claude:search" content="Interactive lab on holding air bubbles in place with sound inside a water-filled vial. Change two musical tones, the drive voltage, bubble size and gravity, and watch the pressure field and the bubbles respond. Replays three parabolas from a zero-g research flight beside the simulation, charts all 14 parabolas, and lets a class enter its own bubble rise times at 1 g. Teal and amber, works on a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;800&display=swap">
+<style>
+/* layout idea: tabs across the top; each tab is a stage on the left with controls on the right, cards below */
+:root{color-scheme:light;--bg:#edf3f2;--panel:#fff;--ink:#0f2430;--mut:#526670;--line:#cbd9d7;--water:#0b7d8a;--sound:#b86e00;--sel:#dff1f1;--warnbg:#fdf0d8;--warn:#7a4a00;--f0:#e4f3f4;--f1:#075965;--neg:#2b5fc0;--pos:#d98a00;--glass:#9fb6bb;--stage:#dfeae9;--disp:"Lexend","Avenir Next","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d171c;--panel:#16242b;--ink:#e8f1f1;--mut:#9db2b8;--line:#2e434b;--water:#4fc6d2;--sound:#f2b13c;--sel:#1d3a41;--warnbg:#3a2c12;--warn:#ffcf85;--f0:#12262d;--f1:#63e0ec;--neg:#6a9cff;--pos:#ffb83d;--glass:#5d767c;--stage:#111f25}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d171c;--panel:#16242b;--ink:#e8f1f1;--mut:#9db2b8;--line:#2e434b;--water:#4fc6d2;--sound:#f2b13c;--sel:#1d3a41;--warnbg:#3a2c12;--warn:#ffcf85;--f0:#12262d;--f1:#63e0ec;--neg:#6a9cff;--pos:#ffb83d;--glass:#5d767c;--stage:#111f25}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp)}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+h1{font-size:1.5rem;font-weight:800;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1rem;font-weight:600;margin:0 0 2px;text-wrap:balance}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{color:var(--mut);font-size:.93rem;margin:3px 0 12px;max-width:72ch}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--water);box-shadow:inset 0 0 0 1px var(--water)}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
+<h1>Acoustic Bubble Lab</h1>
+<p class="sub">Can sound hold a bubble still? Kevin Erickson of KM Perform flew two water-filled vials on a zero-g research flight and played pairs of musical tones into them. Try it here, then compare with the flight.</p>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{font-weight:600}
+</style>
+<div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="sound">Sound in the vial</button><button data-v="flight">Flight replay</button><button data-v="parabolas">All 14 parabolas</button><button data-v="classroom">Your bubbles at 1 g</button></div>
+
+<!-- ================= sound ================= -->
+<style>
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1fr) 372px}}
+.stage{border-radius:14px;background:var(--stage);padding:10px 10px 6px}
+.stage canvas{width:100%;display:block}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 6px}
+.read b{display:block;font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.read span{font-size:.82rem;color:var(--mut);line-height:1.25;display:block}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.say{margin-top:10px;padding:0 2px;min-height:4.5em}
+.ctl{display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lbl{font-weight:600;font-size:.92rem;padding:0;margin-bottom:5px;display:flex;justify-content:space-between;width:100%;gap:8px}
+.lbl output{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{padding:6px 4px;font-size:.92rem}
+input[type=range]{width:100%;height:32px;accent-color:var(--water);margin:0;display:block}
+.ticks{display:flex;gap:6px;flex-wrap:wrap}.ticks button{font-size:.84rem;padding:2px 10px;min-width:44px;min-height:36px}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:.92rem}.ck input{width:20px;height:20px;accent-color:var(--water);flex:none}
+.views{display:grid;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.views{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.views.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.card p{font-size:.88rem;color:var(--mut);margin-bottom:8px;max-width:72ch}
+.card canvas{width:100%;display:block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;margin:2px 0 6px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details{margin-top:18px;background:var(--panel);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.adv{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding-bottom:16px}
+@media(min-width:760px){.adv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.notes{font-size:.92rem;max-width:74ch}.notes p{margin:0 0 9px}
+</style>
+<div id="v-sound">
+<div class="lab">
+ <div>
+  <div class="stage">
+   <div class="read"><div><b id="rHold">&nbsp;</b><span>strongest gravity the sound can hold this bubble against</span></div><div><b id="rRes">&nbsp;</b><span>pitch at which a bubble this size rings</span></div><div><b id="rP">&nbsp;</b><span>loudest pressure swing in the water</span></div></div>
+   <canvas id="side" height="300" role="img" aria-label="Side view of the water-filled vial with its transducer underneath, the sound field and the bubbles"></canvas>
+  </div>
+  <div class="bar"><button id="hear" aria-pressed="false">Hear the tones</button><button id="stir">Stir the bubbles</button><button id="pause" aria-pressed="false">Pause</button></div>
+  <p class="say" id="say" aria-live="polite">Loading the model of the vial…</p>
+<div class="views">
+ <section class="card"><h2>Looking down the vial</h2><p id="crosscap">A cut across the middle of the vial. The transducer touches the glass at the bottom.</p><canvas id="cross" height="260" role="img" aria-label="Loudness across the circular cross-section of the vial"></canvas></section>
+ <section class="card"><h2>How strong is the hold at each pitch?</h2><p id="sweepcap">The strongest gravity the first tone alone could hold this bubble against, at this voltage. Tap the chart to set the first tone.</p><div class="key"><span><i style="background:var(--water)"></i>first tone alone</span><span><i style="background:var(--sound)"></i>tones Erickson flew</span><span><i style="background:var(--mut)"></i>gravity now</span></div><canvas id="sweep" height="260" role="img" aria-label="Holding strength against frequency from 300 to 4000 hertz"></canvas></section>
+</div>
+ </div>
+ <div class="ctl">
+  <div><label class="lbl" for="f1">First tone <output id="f1o"></output></label><input type="range" id="f1" min="0" max="1000"><div class="ticks" id="f1t"></div></div>
+  <fieldset><legend>Second tone</legend><div class="seg" id="two"><button data-v="0">Off</button><button data-v="1">On</button></div></fieldset>
+  <div id="f2box"><label class="lbl" for="f2">Second tone <output id="f2o"></output></label><input type="range" id="f2" min="0" max="1000"><div class="ticks" id="f2t"></div></div>
+  <div><label class="lbl" for="v">Drive voltage, each tone <output id="vo"></output></label><input type="range" id="v" min="0" max="600" step="1"><div class="ticks" id="vt"></div></div>
+  <div><label class="lbl" for="d">Bubble diameter <output id="do"></output></label><input type="range" id="d" min="5" max="80" step="1"></div>
+  <div><label class="lbl" for="g">Gravity <output id="go"></output></label><input type="range" id="g" min="0" max="1000"><div class="ticks" id="gt"></div></div>
+  <fieldset><legend>Show</legend><div class="seg" id="disp"><button data-v="rms">Loudness</button><button data-v="snap">Slow motion</button></div></fieldset>
+  <label class="ck"><input type="checkbox" id="arrows">Arrows for the push on a bubble</label>
+ </div>
+</div>
+<details id="adv"><summary>Advanced: the transducer, and how far to trust this</summary>
+<div class="adv">
+ <div class="ctl">
+  <div><label class="lbl" for="mh">Transducer housing mass <output id="mho"></output></label><input type="range" id="mh" min="20" max="200" step="5"></div>
+  <fieldset><legend>Pad between transducer and vial</legend><div class="seg" id="pad"><button data-v="1e6">Soft</button><button data-v="1e7">Firm</button><button data-v="1e12">Rigid</button></div></fieldset>
+  <p class="sub" style="margin:0">Neither has been measured on the flight hardware. The starting values are 80 g and a soft pad.</p>
+ </div>
+ <div class="notes">
+  <p><b>What runs here</b> is TubeSim, the same model used to analyze the flight: water, the acrylic wall and the end cap solved together, driven by a Dayton BCT-3 transducer along a line on the barrel. This page solves a reduced form of it that agrees with the full solution to better than 1% from 300 to 4000 Hz.</p>
+  <p><b>Sizes are the model's</b> (bore 25.4 mm, wall 3.2 mm, water column 109 mm, flat cap). The flight vials had a threaded neck and a screw cap, so resonances above 2 kHz will sit at somewhat different pitches in the real vials.</p>
+  <p><b>The push on a bubble</b> is the time-averaged force on one free bubble far from walls and from other bubbles. A 5 mm bubble in a 25 mm bore is neither, so treat the force as good to a factor of two.</p>
+  <p><b>Voltage.</b> The flight values were measured on the hardware at 413 Hz only: 2.96 V peak for one tone and 1.48 V peak for each of two.</p>
+  <p><b>Bubble speeds</b> use drag on a rigid sphere, which suits small bubbles in soapy water. In the film the bubbles sit in foam and against the glass and move more slowly.</p>
+ </div>
+</div></details>
+</div>
+
+<!-- ================= flight ================= -->
+<style>
+.duo{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:820px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.film{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:2/1}
+.film video,.film canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pane h2{margin:0 0 6px}.pane p{font-size:.86rem;color:var(--mut);margin-top:6px}
+.flow{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}.flow input[type=range]{flex:1 1 200px}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px}.row fieldset{flex:1 1 280px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.84rem;font-weight:600;background:var(--sel);color:var(--ink)}.chip.on{background:var(--sound);color:#fff}.chip.g{background:var(--warnbg);color:var(--warn)}
+</style>
+<div id="v-flight" hidden>
+ <div class="row"><fieldset><legend>Parabola</legend><div class="seg" id="par"><button data-v="P02">2: 412 + 659 Hz</button><button data-v="P10">10: 413 + 2048 Hz</button><button data-v="P08">8: no sound</button></div></fieldset></div>
+ <div class="duo">
+  <div class="pane"><h2>On the aircraft</h2><div class="film"><video id="vid" muted playsinline preload="metadata"></video><canvas id="ov" width="800" height="400" aria-hidden="true"></canvas></div><p>The front vial rests on its transducer. Cap to the right. The second vial sits behind and above.</p></div>
+  <div class="pane"><h2>In the model</h2><div class="stage" style="padding:6px"><canvas id="rsim" height="240" role="img" aria-label="Model vial with simulated bubbles driven by the accelerations measured in flight"></canvas></div><p>Eight simulated 5 mm bubbles, pushed by the same sound and by the accelerations the aircraft recorded during these seconds.</p></div>
+ </div>
+ <div class="flow"><button id="rplay">Play</button><input type="range" id="rt" min="0" max="1000" value="0" aria-label="Time in the clip"><select id="rspeed" aria-label="Replay speed"><option value="1">Real time</option><option value="0.5">2× slower</option><option value="2">2× faster</option></select></div>
+ <label class="ck"><input type="checkbox" id="rov">Draw the model's push arrows on the film while the sound is on</label>
+ <label class="ck"><input type="checkbox" id="rsound">Play the tones through the speaker while the sound is on in the film</label>
+ <p class="say" id="rsay" aria-live="polite" style="min-height:3em"></p>
+ <section class="card" style="margin-top:6px"><h2>Gravity on board during these seconds</h2><p>Top: floor-to-ceiling acceleration through the pull-up and into zero g. Bottom: the leftover jolts, enlarged. The teal band is how much the model says this sound can hold a 5 mm bubble against.</p><div class="key"><span><i style="background:var(--water)"></i>across the vial (up and down)</span><span><i style="background:var(--neg)"></i>along the vial</span><span><i style="background:var(--sound)"></i>sound on</span></div><canvas id="gtr" height="250" role="img" aria-label="Measured acceleration during the parabola"></canvas></section>
+ <section class="card" style="margin-top:14px"><h2>How far to trust this</h2><div class="notes" style="margin-top:6px">
+  <p><b>Timing.</b> The film and the aircraft's acceleration record are lined up to about half a second.</p>
+  <p><b>What agrees with flight.</b> During the pull-up, every bubble is pressed against the top of the vial, in the film and in the model. In zero g the bubbles drift with each small jolt. With the sound on they respond to up-and-down jolts about half as much.</p>
+  <p><b>What does not.</b> The simulated bubbles are free spheres of one size that start in a row. The real vial holds foam, a few large bubbles and bubbles stuck to the glass, so do not expect bubble-for-bubble agreement. Compare where the bubbles collect and when they let go.</p>
+  <p><b>What to doubt.</b> The left and right sense of the along-the-vial acceleration was chosen to match the film. The glass and water act as a lens, so bubbles in the film look about a third farther from the centerline than they are.</p></div></section>
+</div>
+
+<!-- ================= parabolas ================= -->
+<style>
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+thead th{color:var(--mut);font-weight:600}
+tbody tr{cursor:pointer}tbody tr[aria-selected=true]{background:var(--sel)}
+.chart{width:100%;display:block;height:auto}.chart text{fill:var(--mut);font-size:12px;font-family:inherit}.chart .ax{stroke:var(--line);stroke-width:1}
+.big3{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}@media(max-width:620px){.big3{grid-template-columns:minmax(0,1fr)}}
+.big3 div{background:var(--panel);border-radius:14px;padding:12px 14px}.big3 b{display:block;font-size:1.6rem;font-weight:800;line-height:1.15}.big3 span{font-size:.86rem;color:var(--mut)}
+</style>
+<div id="v-parabolas" hidden>
+ <div class="big3"><div><b>about half</b><span>how much the sound cut the bubbles' response to up-and-down jolts, pooled over all parabolas</span></div><div><b id="bHold">&nbsp;</b><span>gravity the model says each flown tone pair could hold a 5 mm bubble against</span></div><div><b>0.005 to 0.026 g</b><span>typical size of the jolts while the sound was on</span></div></div>
+ <div class="views even">
+  <section class="card wide"><h2>Bubble speed with the sound off and on</h2><p>Average up-and-down speed of everything moving in the front vial, measured from the film. One pair of dots for each parabola. Parabolas 7, 8 and 15 had no sound and show two silent stretches.</p><div class="key"><span><i style="background:var(--mut)"></i>sound off</span><span><i style="background:var(--sound)"></i>sound on</span></div><svg class="chart" id="spd" viewBox="0 0 900 260" role="img" aria-label="Bubble speed with sound off and on for each parabola"></svg></section>
+  <section class="card wide"><h2>The 14 filmed parabolas</h2><p>Tap a row to see that parabola's acceleration record below. Erickson, a musician, chose each pair of tones as a musical interval.</p><div class="tw"><table id="ptab"></table></div><div class="bar"><button id="copy">Copy this table for a spreadsheet</button><span id="copied" class="sub" style="margin:0;align-self:center" role="status"></span></div></section>
+  <section class="card wide"><h2 id="pgt">Gravity on board</h2><p>Same layout as in the flight replay. The clip clock starts 15 seconds before zero g.</p><canvas id="pg" height="250" role="img" aria-label="Measured acceleration during the selected parabola"></canvas></section>
+ </div>
+ <section class="card" style="margin-top:14px"><h2>What the flight data can and cannot say</h2><div class="notes" style="margin-top:6px">
+  <p><b>Can say.</b> Pooled over 14 parabolas and 2,825 film frames, the bubbles' up-and-down speed followed the up-and-down jolts about half as closely with the sound on (1 chance in 300 of a difference this large arising by chance). Along the vial, where the model predicts almost no push, the reduction was smaller and could be chance.</p>
+  <p><b>Can say.</b> Two separate routes give the same strength for the hold: about 0.007 g from the film, and 0.003 to 0.011 g from the model at the measured voltage.</p>
+  <p><b>Cannot say.</b> Which interval holds best. Parabolas with stronger predicted holds tended to show a larger effect, but with 11 parabolas that trend could easily be chance.</p>
+  <p><b>Why it was hard.</b> The hold was about as strong as the jolts. A reflight at the amplifier's full output would raise the push about 2.6 times.</p></div></section>
+</div>
+
+<!-- ================= classroom ================= -->
+<style>
+.rows{display:grid;gap:8px}
+.rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end}
+.rw label{font-size:.8rem;color:var(--mut);display:block}
+.rw input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 10px;width:100%}
+.rw button{padding:0;min-width:44px}
+.res{font-size:.9rem;margin:2px 0 6px;color:var(--mut)}.res b{color:var(--ink)}
+.eg{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:.88rem;margin-bottom:10px}
+ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
+</style>
+<div id="v-classroom" hidden>
+ <div class="views even">
+  <section class="card"><h2>Measure bubbles on the ground</h2>
+   <ol><li>Fill a tall clear bottle or jar with water and add one drop of dish soap.</li><li>Tape a ruler to the side and mark two lines a known distance apart.</li><li>Release single bubbles at the bottom with a straw or a syringe. Film them with a phone in slow motion.</li><li>For each bubble, read its width against the ruler and time it between the two lines.</li><li>Enter your numbers at the right. Small bubbles are the hardest to make and the most interesting.</li></ol>
+   <p style="margin-top:12px">Then answer: on the ground, how many times stronger is buoyancy than the strongest push the flight sound could give? What would gravity have to be for the sound to win?</p></section>
+  <section class="card"><h2>Your measurements</h2><p class="eg" id="eg" hidden>These three rows are example numbers, not measurements. Replace them with your own.</p><div class="rows" id="rows"></div><div class="bar"><button id="addrow">Add a bubble</button><button id="clearrows">Clear all</button></div></section>
+  <section class="card wide"><h2>Rise speed and bubble size at 1 g</h2><p>The line is the model used in this lab: drag on a small rigid sphere, with a ceiling for large bubbles that wobble as they rise. Your bubbles are the dots.</p><div class="key"><span><i style="background:var(--water)"></i>model</span><span><i style="background:var(--sound)"></i>your bubbles</span></div><svg class="chart" id="rise" viewBox="0 0 900 280" role="img" aria-label="Rise speed against bubble diameter"></svg></section>
+  <section class="card wide"><h2>Sound against buoyancy</h2><p>For each of your bubbles: its buoyancy on the ground, the strongest push from the loudest pair of tones flown (412 + 659 Hz at the flight voltage), and the gravity at which the two would balance.</p><div class="tw"><table id="ctab"></table></div></section>
+ </div>
+</div>
+
+<p class="sub" style="margin-top:22px">Experiment: Kevin Erickson, KM Perform, Wales, Wisconsin. Electronics: Chris Rozman. Flown with the Space for Teachers Embedded Teacher Program on Novespace flight 482, 20 November 2026. Model and analysis: Carthage College Space Sciences.</p>
+</main>
+<script src="tubesim.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Convection Lab</title>
+<meta name="claude:search" content="Interactive lab on convection in changing gravity. A thin cell of water is heated by a wire; change gravity, heater power, plate spacing and liquid thickness and watch the warm plume rise, stall or stop. Replays two parabolas from a zero-g research flight beside the model, charts all eight analysed parabolas, and includes a ruler for measuring plume speed from the film and a table for a class's own plume timings. Dark cell with orange heat, works on a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;800&display=swap">
+<style>
+/* layout idea: tabs across the top; each tab is a stage on the left with controls on the right, cards below */
+:root{color-scheme:light;--bg:#eef1f5;--panel:#fff;--ink:#141c2b;--mut:#566173;--line:#d0d7e2;--water:#2b63b8;--heat:#c9441c;--sel:#fde9e1;--warnbg:#fdf0d8;--warn:#7a4a00;--stage:#dfe4ec;--disp:"Lexend","Avenir Next","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1219;--panel:#171d28;--ink:#e9edf4;--mut:#a0abbd;--line:#2d3748;--water:#7fb0ff;--heat:#ff8a5c;--sel:#3a2219;--warnbg:#3a2c12;--warn:#ffcf85;--stage:#121823}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1219;--panel:#171d28;--ink:#e9edf4;--mut:#a0abbd;--line:#2d3748;--water:#7fb0ff;--heat:#ff8a5c;--sel:#3a2219;--warnbg:#3a2c12;--warn:#ffcf85;--stage:#121823}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp)}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+h1{font-size:1.5rem;font-weight:800;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1rem;font-weight:600;margin:0 0 2px;text-wrap:balance}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{color:var(--mut);font-size:.93rem;margin:3px 0 12px;max-width:72ch}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--heat);box-shadow:inset 0 0 0 1px var(--heat)}
+:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
+<h1>Convection Lab</h1>
+<p class="sub">Warm water rises. Does it still rise without gravity? Jessica Schilder of Tomball High School flew a thin cell of water with a heater wire at the bottom through 1 g, almost 2 g and zero g. Try it here, then compare with the flight.</p>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{font-weight:600}
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1fr) 372px}}
+.stage{border-radius:14px;background:var(--stage);padding:10px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 8px}
+.read b{display:block;font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.read span{font-size:.82rem;color:var(--mut);line-height:1.25;display:block}
+.simrow{display:grid;gap:12px;grid-template-columns:minmax(0,230px) minmax(0,1fr);align-items:start}
+@media(max-width:560px){.simrow{grid-template-columns:minmax(0,150px) minmax(0,1fr)}}
+.cellc{width:100%;display:block;border-radius:6px;background:#0a0e1e}
+.simrow h2{font-size:.9rem}.simrow p{font-size:.84rem;color:var(--mut);margin-bottom:4px}
+.simrow canvas.tr{width:100%;display:block}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.say{margin-top:10px;padding:0 2px;min-height:4.5em}
+.ctl{display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lbl{font-weight:600;font-size:.92rem;padding:0;margin-bottom:5px;display:flex;justify-content:space-between;width:100%;gap:8px}
+.lbl output{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{padding:6px 4px;font-size:.92rem}
+input[type=range]{width:100%;height:32px;accent-color:var(--heat);margin:0;display:block}
+.ticks{display:flex;gap:6px;flex-wrap:wrap}.ticks button{font-size:.84rem;padding:2px 10px;min-width:44px;min-height:36px}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:.92rem}.ck input{width:20px;height:20px;accent-color:var(--heat);flex:none}
+.views{display:grid;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.card p{font-size:.88rem;color:var(--mut);margin-bottom:8px;max-width:72ch}
+.card canvas{width:100%;display:block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;margin:2px 0 6px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details{margin-top:18px;background:var(--panel);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.notes{font-size:.92rem;max-width:74ch}.notes p{margin:0 0 9px}
+.duo{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:640px}
+.film{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.film video{width:100%;display:block}.film canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pane h2{margin:0 0 6px}.pane p{font-size:.84rem;color:var(--mut);margin-top:6px}
+.flow{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}.flow input[type=range]{flex:1 1 200px}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px}.row fieldset{flex:1 1 260px;max-width:520px}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.split{grid-template-columns:minmax(0,640px) minmax(0,1fr)}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mut);font-weight:600}
+tbody tr.pick{cursor:pointer}tbody tr[aria-selected=true]{background:var(--sel)}
+.chart{width:100%;display:block;height:auto}.chart text{fill:var(--mut);font-size:12px;font-family:inherit}.chart .ax{stroke:var(--line);stroke-width:1}
+.big3{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}@media(max-width:620px){.big3{grid-template-columns:minmax(0,1fr)}}
+.big3 div{background:var(--panel);border-radius:14px;padding:12px 14px}.big3 b{display:block;font-size:1.6rem;font-weight:800;line-height:1.15}.big3 span{font-size:.86rem;color:var(--mut)}
+.rows{display:grid;gap:8px}
+.rw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px;gap:8px;align-items:end}
+.rw label{font-size:.8rem;color:var(--mut);display:block}
+.rw input,.num{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 10px;width:100%}
+.rw button{padding:0;min-width:44px}
+.eg{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:.88rem;margin-bottom:10px}
+ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
+.step{font-weight:600;margin:8px 0 6px}
+</style>
+<div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="plume">Plume in a thin cell</button><button data-v="flight">Flight replay</button><button data-v="parabolas">All 8 parabolas</button><button data-v="measure">Measure it yourself</button></div>
+
+<!-- ================= plume ================= -->
+<div id="v-plume">
+<div class="lab">
+ <div>
+  <div class="stage">
+   <div class="read"><div><b id="rCore">&nbsp;</b><span>speed of the rising plume</span></div><div><b id="rSq">&nbsp;</b><span>time for the plume to climb one 5 mm square</span></div><div><b id="rT">&nbsp;</b><span>warmest water, above the starting temperature</span></div></div>
+   <div class="simrow">
+    <canvas id="cell" class="cellc" role="img" aria-label="The thin cell seen face on: warm water in orange rising from the heater wire, with drifting specks showing the flow"></canvas>
+    <div><h2>Plume speed over the last two minutes</h2><p id="trcap">Blue: the model. The shaded bands show what the flight measured at 1 g and in the pull-up.</p><canvas id="trace" class="tr" height="250" role="img" aria-label="Plume speed and gravity over the last two minutes of the simulation"></canvas></div>
+   </div>
+  </div>
+  <div class="bar"><button id="pause" aria-pressed="false">Pause</button><button id="still">Start from still, cold water</button><button id="steady">Back to steady flow at 1 g</button><select id="speed" aria-label="Simulation speed"><option value="1">Real time</option><option value="5" selected>5× faster</option><option value="20">20× faster</option></select></div>
+  <p class="say" id="say" aria-live="polite">Loading the cell…</p>
+ </div>
+ <div class="ctl">
+  <div><label class="lbl" for="g">Gravity <output id="go"></output></label><input type="range" id="g" min="0" max="200" step="1"><div class="ticks" id="gt"></div></div>
+  <div><label class="lbl" for="pw">Heater power <output id="pwo"></output></label><input type="range" id="pw" min="0" max="60" step="1"><div class="ticks" id="pwt"></div></div>
+  <div><label class="lbl" for="gap">Space between the plates <output id="gapo"></output></label><input type="range" id="gap" min="30" max="80" step="1"><div class="ticks" id="gapt"></div></div>
+  <fieldset><legend>Liquid</legend><div class="seg" id="visc"><button data-v="1">Water</button><button data-v="3">3× thicker</button><button data-v="10">10× thicker</button></div></fieldset>
+  <label class="ck"><input type="checkbox" id="grid">Draw the 5 mm grid, as on the flight cell</label>
+  <label class="ck"><input type="checkbox" id="specks">Show drifting specks, like the mica flakes in the flight water</label>
+ </div>
+</div>
+<details id="adv"><summary>How this model works, and how far to trust it</summary>
+<div class="notes" style="padding-bottom:14px">
+ <p><b>What is solved.</b> Water between two flat plates, seen face on, on a 1 mm grid, 44 mm wide and 96 mm tall. Warm water is lighter, so gravity turns a sideways temperature difference into rotation. The plates rub on the water and stop any flow within a few seconds once nothing drives it: about <span id="tauf"></span> at this spacing.</p>
+ <p><b>One number is tuned.</b> The heater is rated near 3 W, but only a small share of that drives the plume; the rest goes into the plastic and the wire's surroundings. That share is set to 1.7% so that the model's plume speed at 1 g matches the flight average of 0.66 mm/s. Everything else follows from the properties of water and the size of the cell.</p>
+ <p><b>One number is assumed.</b> Heat leaks from the water into the plates over about a minute and a half. This sets how warm the cell gets, and it has not been measured.</p>
+ <p><b>What it gets right.</b> Flow speeds up when gravity rises, stops within seconds when gravity is removed, and restarts at pull-out. A heavier pull tilted a few degrees leans the plume.</p>
+ <p><b>What it gets wrong.</b> In the pull-up and pull-out the flight plume ran at about 2.2 and 2.5 mm/s. The model gives about 1.2 and 1.0. Real plumes pulse and wander, and the film tracks the fastest specks. In zero g the flight flow stopped in 1 to 2 s; the model takes about 3 s with a 5 mm space between the plates. A narrower real gap would explain that.</p>
+ <p><b>Flux Rayleigh number</b> at this setting: <span id="ra"></span>. It compares how hard buoyancy drives the flow with how strongly viscosity and conduction resist it.</p>
+</div></details>
+</div>
+
+<!-- ================= flight ================= -->
+<div id="v-flight" hidden>
+ <div class="row"><fieldset><legend>Parabola</legend><div class="seg" id="par"><button data-v="3">Parabola 3</button><button data-v="12">Parabola 12</button></div></fieldset><fieldset id="viewbox"><legend>Film</legend><div class="seg" id="fview"><button data-v="raw">As filmed</button><button data-v="str">With measured streamlines</button></div></fieldset></div>
+ <div class="split">
+  <div>
+   <div class="duo">
+    <div class="pane"><h2>On the aircraft</h2><div class="film"><video id="vid" muted playsinline preload="metadata"></video></div><p id="filmcap">Water with mica flakes, 5 mm grid, heater wire at the bottom.</p></div>
+    <div class="pane"><h2>In the model</h2><canvas id="rcell" class="cellc" role="img" aria-label="Model cell driven by the gravity measured during this parabola"></canvas><p>The model, fed the gravity the aircraft recorded second by second.</p></div>
+   </div>
+   <div class="flow"><button id="rplay">Play</button><input type="range" id="rt" min="0" max="1000" value="0" aria-label="Time in the clip"><select id="rspeed" aria-label="Replay speed"><option value="1">Real time</option><option value="2">2× faster</option><option value="4">4× faster</option></select></div>
+   <p class="say" id="rsay" aria-live="polite" style="min-height:3em"></p>
+  </div>
+  <div>
+   <section class="card"><h2>Gravity and plume speed during these 75 seconds</h2><p>Top: gravity on board. Bottom: speed of the plume, measured from the film and from the model.</p><div class="key"><span><i style="background:var(--mut)"></i>gravity</span><span><i style="background:var(--heat)"></i>plume in flight</span><span><i style="background:var(--water)"></i>plume in the model</span></div><canvas id="rch" height="300" role="img" aria-label="Gravity and plume speed against time for this parabola"></canvas></section>
+   <section class="card" style="margin-top:14px"><h2>How far to trust this</h2><div class="notes" style="margin-top:6px">
+    <p><b>Timing.</b> Film and accelerometer are lined up by the shake of the camera at the start and end of zero g, good to about a second.</p>
+    <p><b>What agrees.</b> The plume speeds up in the pull-up, stops within seconds of zero g, and restarts at pull-out, in the film and in the model.</p>
+    <p><b>What does not.</b> Under high gravity the flight plume runs about twice as fast as the model's on average, and about four times as fast in parabola 3. It also pulses. The model's speed at 1 g was set to the average of eight parabolas, so a single parabola can sit well above or below it.</p>
+    <p><b>What to doubt.</b> Film speeds below about 0.1 mm/s are at the noise floor of the measurement. The model starts each replay from steady flow at 1 g; the real cell had just been through earlier parabolas.</p></div></section>
+  </div>
+ </div>
+</div>
+
+<!-- ================= parabolas ================= -->
+<div id="v-parabolas" hidden>
+ <div class="big3"><div><b>about 3 times</b><span>how much faster the plume ran at 1.8 g than at 1 g, averaged over eight parabolas</span></div><div><b>1 to 2 seconds</b><span>time for the flow to die away once gravity was gone</span></div><div><b>0.07 mm/s</b><span>plume speed late in zero g, which is the noise floor of the measurement</span></div></div>
+ <div class="views">
+  <section class="card wide"><h2>Plume speed in each phase of the parabola</h2><p>One dot for each parabola, a bar for the average of the eight, and a diamond for the model. The scale is logarithmic: each step up is ten times faster.</p><div class="key"><span><i style="background:var(--heat)"></i>flight, each parabola</span><span><i style="background:var(--ink)"></i>flight average</span><span><i style="background:var(--water)"></i>model</span></div><svg class="chart" id="phc" viewBox="0 0 900 280" role="img" aria-label="Plume speed by gravity phase for eight parabolas, with the model"></svg></section>
+  <section class="card wide"><h2>Eight parabolas, phase by phase</h2><p>Plume speed in mm/s. Tap a row to see that parabola second by second. Parabola 13 is the least reliable: the cell was handled during it.</p><div class="tw"><table id="ptab"></table></div><div class="bar"><button id="copy">Copy this table for a spreadsheet</button><button id="copys">Copy the selected parabola, second by second</button><span id="copied" class="sub" style="margin:0;align-self:center" role="status"></span></div></section>
+  <section class="card"><h2 id="pt1">Gravity and flow</h2><p>Plume speed and the typical speed over the whole cell. Zero g begins at 25 s.</p><div class="key"><span><i style="background:var(--mut)"></i>gravity</span><span><i style="background:var(--heat)"></i>plume</span><span><i style="background:var(--water)"></i>whole cell</span></div><canvas id="pc1" height="300" role="img" aria-label="Gravity and flow speeds for the selected parabola"></canvas></section>
+  <section class="card"><h2 id="pt2">The air pocket at the top</h2><p>A little air sits above the water. Under gravity it lies flat along the top. In zero g, surface tension gathers it into a rounder bubble: deeper and narrower.</p><div class="key"><span><i style="background:var(--mut)"></i>gravity</span><span><i style="background:var(--heat)"></i>depth, mm</span><span><i style="background:var(--water)"></i>width, mm</span></div><canvas id="pc2" height="300" role="img" aria-label="Gravity and the depth and width of the air pocket for the selected parabola"></canvas></section>
+  <section class="card wide"><h2>When does surface tension win?</h2><p>The Bond number compares the weight of the liquid with surface tension: density × gravity × radius² ÷ surface tension. Above 1, gravity flattens the pocket. Well below 1, surface tension rounds it.</p><div class="tw"><table id="btab"></table></div></section>
+ </div>
+ <section class="card" style="margin-top:14px"><h2>What the flight data can and cannot say</h2><div class="notes" style="margin-top:6px">
+  <p><b>Can say.</b> Convection needs gravity. In all eight parabolas the plume slowed to the noise floor within a few seconds of zero g and restarted at pull-out.</p>
+  <p><b>Can say.</b> More gravity, faster plume: 0.66 mm/s at 1 g against 2.2 mm/s at 1.8 g on average. The spread between parabolas is large, so the factor of 3 is rough.</p>
+  <p><b>Cannot say yet.</b> The viscosity of the water from how fast the flow stops. That time depends on the square of the space between the plates, and the real space has not been measured. For water, the measured times fit a space of 3 to 4 mm.</p>
+  <p><b>Cannot say.</b> Temperatures. Nothing in the cell measured them, and the heater's batteries may have sagged during the flight.</p></div></section>
+</div>
+
+<!-- ================= measure ================= -->
+<div id="v-measure" hidden>
+ <div class="views">
+  <section class="card"><h2>Measure the flight plume with a ruler</h2>
+   <p>The grid on the cell is your ruler: every square is 5 mm. This is parabola 3. Zero g begins 25 s into the clip.</p>
+   <div style="max-width:300px"><div class="film"><video id="mvid" muted playsinline preload="metadata"></video><canvas id="mov" role="img" aria-label="Flight film with your measuring marks"></canvas></div></div>
+   <div class="flow"><button id="mback" aria-label="Back one second">−1 s</button><input type="range" id="mt" min="0" max="750" value="80" aria-label="Time in the clip"><button id="mfwd" aria-label="Forward one second">+1 s</button><span class="chipt" id="mtime" style="font-variant-numeric:tabular-nums"></span></div>
+   <p class="step" id="mstep" aria-live="polite"></p>
+   <div class="bar"><button id="mscale">Set the scale</button><button id="mstart">Mark a speck</button><button id="mend">Mark it again later</button></div>
+   <div style="margin-top:8px;max-width:260px"><label class="lbl" for="msq">Squares between your two scale marks</label><input class="num" id="msq" inputmode="decimal" value="4"></div>
+  </section>
+  <section class="card"><h2>Your film measurements</h2><p>Each row is one speck followed between two moments. The last column is what the computer analysis found for the plume at that time.</p><div class="tw"><table id="mtab"></table></div><div class="bar"><button id="mclear">Clear all</button></div>
+   <h2 style="margin-top:18px">Questions</h2><ol><li>How many squares per second does the plume climb at 1 g (before 3 s)? In the pull-up (5 to 24 s)?</li><li>How long after 25 s does everything stop?</li><li>Péclet number = speed × 0.08 m ÷ 0.000000143 m²/s. How many times faster than conduction did convection carry heat at 1 g?</li></ol></section>
+  <section class="card"><h2>Make a plume on the ground</h2>
+   <ol><li>Fill a clear glass with room-temperature water and let it stand until it is still.</li><li>Stand the glass on a mug of hot tap water so that only the middle of its base is warmed.</li><li>With a straw, place one drop of food dye on the bottom at the center.</li><li>Mark two heights on the glass. Time the dye between them.</li><li>Enter the distance and the time at the right. Try it again with cold water under the glass.</li></ol></section>
+  <section class="card"><h2>Your plume at 1 g</h2><p class="eg" id="eg" hidden>These two rows are example numbers, not measurements. Replace them with your own.</p><div class="rows" id="rows"></div><div class="bar"><button id="addrow">Add a timing</button><button id="clearrows">Clear all</button></div></section>
+  <section class="card wide"><h2>Your plumes beside the flight</h2><p>Plume speed in mm/s on a logarithmic scale. A glass is much wider than the 5 mm flight cell, so there is far less rubbing on the walls and a plume in a glass can run many times faster.</p><svg class="chart" id="cmp" viewBox="0 0 900 220" role="img" aria-label="Your plume speeds compared with the flight at 1 g and 1.8 g"></svg></section>
+ </div>
+</div>
+
+<p class="sub" style="margin-top:22px">Experiment: Jessica Schilder, Tomball High School, Texas. Flown with the Space for Teachers Embedded Teacher Program on Novespace flight 482, 20 November 2026. Model and analysis: Carthage College Space Sciences.</p>
+</main>
+<script src="conv.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

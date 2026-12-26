@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Centrifuge Lab</title>
+<meta name="claude:search" content="Interactive lab on a spinning dish of liquid in changing gravity. Set the spin rate, gravity and fill, and see from above and in cross-section when an air core opens in the middle and how wide it grows. Replays two parabolas from a zero-g research flight with the model drawn on the film, compares three spin settings with the model, and lets a class enter measurements from its own spinning container. Teal liquid in a blue and yellow holder, works on a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;800&display=swap">
+<style>
+/* layout idea: tabs across the top; each tab is a stage on the left with controls on the right, cards below */
+:root{color-scheme:light;--bg:#eef0f7;--panel:#fff;--ink:#161a33;--mut:#585f7a;--line:#d2d6e6;--water:#2446c4;--heat:#c0267e;--sel:#e3e8fb;--warnbg:#fdf0d8;--warn:#7a4a00;--stage:#dfe3f0;--disp:"Lexend","Avenir Next","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1020;--panel:#181b30;--ink:#eaecf7;--mut:#a3a9c4;--line:#30355a;--water:#8aa4ff;--heat:#ff7cc0;--sel:#27305c;--warnbg:#3a2c12;--warn:#ffcf85;--stage:#141730}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1020;--panel:#181b30;--ink:#eaecf7;--mut:#a3a9c4;--line:#30355a;--water:#8aa4ff;--heat:#ff7cc0;--sel:#27305c;--warnbg:#3a2c12;--warn:#ffcf85;--stage:#141730}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp)}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+h1{font-size:1.5rem;font-weight:800;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1rem;font-weight:600;margin:0 0 2px;text-wrap:balance}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{color:var(--mut);font-size:.93rem;margin:3px 0 12px;max-width:72ch}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--water);box-shadow:inset 0 0 0 1px var(--water)}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
+<h1>Centrifuge Lab</h1>
+<p class="sub">Spin a dish of liquid and the liquid moves out to the wall. How fast do you have to spin before a hole opens in the middle, and what changes when gravity disappears? Phillip Lewis of Newport Grammar School built a centrifuge to find out and flew it. His students built and tested the early prototypes. Try it here, then compare with the flight.</p>
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{font-weight:600}
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1fr) 372px}}
+.stage{border-radius:14px;background:var(--stage);padding:10px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 8px}
+.read b{display:block;font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.read span{font-size:.82rem;color:var(--mut);line-height:1.25;display:block}
+.simrow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+
+.cellc{width:100%;display:block;border-radius:6px;background:#0a0e1e}
+.simrow h2{font-size:.9rem}.simrow p{font-size:.84rem;color:var(--mut);margin-bottom:4px}
+.simrow canvas.tr{width:100%;display:block}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.say{margin-top:10px;padding:0 2px;min-height:4.5em}
+.ctl{display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lbl{font-weight:600;font-size:.92rem;padding:0;margin-bottom:5px;display:flex;justify-content:space-between;width:100%;gap:8px}
+.lbl output{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{padding:6px 4px;font-size:.92rem}
+input[type=range]{width:100%;height:32px;accent-color:var(--water);margin:0;display:block}
+.ticks{display:flex;gap:6px;flex-wrap:wrap}.ticks button{font-size:.84rem;padding:2px 10px;min-width:44px;min-height:36px}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:.92rem}.ck input{width:20px;height:20px;accent-color:var(--water);flex:none}
+.views{display:grid;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.card p{font-size:.88rem;color:var(--mut);margin-bottom:8px;max-width:72ch}
+.card canvas{width:100%;display:block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;margin:2px 0 6px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details{margin-top:18px;background:var(--panel);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.notes{font-size:.92rem;max-width:74ch}.notes p{margin:0 0 9px}
+.duo{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:640px}
+.film{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.film video{width:100%;display:block}.film canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pane h2{margin:0 0 6px}.pane p{font-size:.84rem;color:var(--mut);margin-top:6px}
+.flow{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}.flow input[type=range]{flex:1 1 200px}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px}.row fieldset{flex:1 1 260px;max-width:520px}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.split{grid-template-columns:minmax(0,640px) minmax(0,1fr)}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mut);font-weight:600}
+tbody tr.pick{cursor:pointer}tbody tr[aria-selected=true]{background:var(--sel)}
+.chart{width:100%;display:block;height:auto}.chart text{fill:var(--mut);font-size:12px;font-family:inherit}.chart .ax{stroke:var(--line);stroke-width:1}
+.big3{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}@media(max-width:620px){.big3{grid-template-columns:minmax(0,1fr)}}
+.big3 div{background:var(--panel);border-radius:14px;padding:12px 14px}.big3 b{display:block;font-size:1.6rem;font-weight:800;line-height:1.15}.big3 span{font-size:.86rem;color:var(--mut)}
+.rows{display:grid;gap:8px}
+.rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end}
+.rw label{font-size:.8rem;color:var(--mut);display:block}
+.rw input,.num{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 10px;width:100%}
+.rw button{padding:0;min-width:44px}
+.eg{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:.88rem;margin-bottom:10px}
+ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
+.step{font-weight:600;margin:8px 0 6px}
+</style><div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="spin">Spin the dish</button><button data-v="flight">Flight replay</button><button data-v="settings">Three spin settings</button><button data-v="try">Spin your own</button></div>
+
+<!-- ================= spin ================= -->
+<div id="v-spin">
+<div class="lab">
+ <div>
+  <div class="stage">
+   <div class="read"><div><b id="rCore">&nbsp;</b><span id="rCoreL">width of the dry core on the floor of the dish</span></div><div><b id="rPull">&nbsp;</b><span>outward pull of the spin at the wall</span></div><div><b id="rThr">&nbsp;</b><span>slowest spin that opens a core at this gravity</span></div></div>
+   <div class="simrow">
+    <div><h2>From above, as the camera saw it</h2><canvas id="top" role="img" aria-label="The dish seen from above: teal liquid, with a dark core where the floor is dry" style="width:100%;display:block"></canvas></div>
+    <div><h2>Cut through the middle</h2><canvas id="cut" role="img" aria-label="The dish cut through its axis, showing the curved liquid surface" style="width:100%;display:block"></canvas><p id="cutcap" style="margin-top:6px">The dish is 80 mm across and 22 mm deep inside. Drawn to scale.</p></div>
+   </div>
+  </div>
+  <p class="say" id="say" aria-live="polite">Loading…</p>
+  <div class="views" style="margin-top:8px">
+   <section class="card"><h2>When does a core open?</h2><p>Above the line, the middle of the floor is dry. Dots are the nine combinations flown: filled where the film shows a core. Tap to set spin and gravity.</p><canvas id="map" height="270" role="img" aria-label="Spin rate against gravity, with the line above which a core opens and the flight points"></canvas></section>
+   <section class="card"><h2>How wide is the core?</h2><p>Core radius on the floor against gravity at this spin. The dot is the setting now.</p><canvas id="rg" height="270" role="img" aria-label="Core radius against gravity at the current spin rate"></canvas></section>
+  </div>
+ </div>
+ <div class="ctl">
+  <div><label class="lbl" for="rpm">Spin <output id="rpmo"></output></label><input type="range" id="rpm" min="0" max="600" step="1"><div class="ticks" id="rpmt"></div></div>
+  <div><label class="lbl" for="g">Gravity <output id="go"></output></label><input type="range" id="g" min="0" max="200" step="1"><div class="ticks" id="gt"></div></div>
+  <div><label class="lbl" for="vol">Liquid in the dish <output id="volo"></output></label><input type="range" id="vol" min="20" max="100" step="1"><div class="ticks" id="volt"></div></div>
+  <label class="ck"><input type="checkbox" id="turn">Show the dish turning (slowed down)</label>
+ </div>
+</div>
+<details id="adv"><summary>How this model works, and how far to trust it</summary>
+<div class="notes" style="padding-bottom:14px">
+ <p><b>What is solved.</b> In steady spin the liquid surface is a bowl shape, a paraboloid, whose steepness is set by spin squared divided by gravity. The model finds the bowl that holds exactly the liquid in the dish, cut off by the floor and the lid. With no gravity the bowl becomes a straight-sided hole.</p>
+ <p><b>One number is fitted.</b> The dish's inside height was not recorded, so it is set to 22 mm, the value that best matches the filmed core at 325 rpm. That fixes the air in the dish at about 31 mL.</p>
+ <p><b>What it gets right.</b> At 325 rpm the filmed core radius was 16.5 mm at 1 g and 11.7 mm at 1.8 g; the model gives 16.0 and 10.4. At 94 rpm the model says a core opens once gravity falls below 0.20 g, and in the film it opens as gravity passes about 0.2 g.</p>
+ <p><b>What it gets wrong.</b> In zero g at 94 rpm the filmed core is 15 mm in radius against the model's 21 mm. Surface tension, which the model leaves out, most likely holds liquid on the floor and lid when the spin is this gentle. At 597 rpm the filmed core is about 10% to 20% wider than the model's.</p>
+ <p><b>What is left out.</b> The dish held rheoscopic fluid, vegetable oil and foam beads. The model treats them as one liquid. It also assumes the liquid has had time to spin up; in the film the core follows gravity with a delay of a second or two.</p>
+</div></details>
+</div>
+
+<!-- ================= flight ================= -->
+<div id="v-flight" hidden>
+ <div class="row"><fieldset><legend>Parabola</legend><div class="seg" id="par"><button data-v="P4">Parabola 4, at 94 rpm</button><button data-v="P6">Parabola 6, at 325 rpm</button></div></fieldset></div>
+ <div class="split">
+  <div>
+   <div class="duo">
+    <div class="pane"><h2>On the aircraft</h2><div class="film"><video id="vid" muted playsinline preload="metadata"></video><canvas id="ov" width="384" height="384" aria-hidden="true" style="cursor:default"></canvas></div><p>The camera rides on the turntable, so the dish looks still and the cabin sweeps past.</p></div>
+    <div class="pane"><h2>In the model</h2><canvas id="rtop" role="img" aria-label="Model dish seen from above, driven by the gravity measured in flight" style="width:100%;display:block"></canvas><p>The model at the same spin, fed the gravity the aircraft recorded.</p></div>
+   </div>
+   <canvas id="rcut" role="img" aria-label="Model dish cut through the middle" style="width:100%;max-width:640px;display:block;margin-top:10px"></canvas>
+   <div class="flow"><button id="rplay">Play</button><input type="range" id="rt" min="0" max="1000" value="0" aria-label="Time in the clip"><select id="rspeed" aria-label="Replay speed"><option value="1">Real time</option><option value="2">2× faster</option></select></div>
+   <label class="ck"><input type="checkbox" id="rov">Draw the model's core on the film</label>
+   <p class="say" id="rsay" aria-live="polite" style="min-height:3em"></p>
+  </div>
+  <div>
+   <section class="card"><h2>Gravity and core size during this clip</h2><p>Top: gravity on board. Bottom: radius of the dry core, from the film and from the model.</p><div class="key"><span><i style="background:var(--mut)"></i>gravity</span><span><i style="background:var(--heat)"></i>core in the film</span><span><i style="background:var(--water)"></i>core in the model</span></div><canvas id="rch" height="300" role="img" aria-label="Gravity and core radius against time"></canvas></section>
+   <section class="card" style="margin-top:14px"><h2>How far to trust this</h2><div class="notes" style="margin-top:6px">
+    <p><b>Timing.</b> Film and accelerometer are lined up to about half a second.</p>
+    <p><b>Spin rate.</b> No spin rate was logged. It was recovered from how fast the cabin sweeps past the camera: about 94, 325 and 597 rpm.</p>
+    <p><b>What agrees.</b> At 94 rpm the core opens only when gravity is nearly gone and closes when it returns. At 325 rpm the core is there all along and shrinks in the pull-up, by the amount the model predicts.</p>
+    <p><b>What does not.</b> In zero g the filmed core is narrower than the model's, most of all at 94 rpm. The model also reacts at once, while the real liquid takes a second or two.</p>
+    <p><b>What to doubt.</b> Film radii are scaled to the dish wall, whose position in the picture is known to a few percent.</p></div></section>
+  </div>
+ </div>
+</div>
+
+<!-- ================= settings ================= -->
+<div id="v-settings" hidden>
+ <div class="big3"><div><b>0.2 g</b><span>gravity below which 94 rpm opened a core, in the film and in the model</span></div><div><b id="bThr">&nbsp;</b><span>the model's slowest spin for a core at 1 g. The flight brackets it: no core at 94 rpm, a core at 325</span></div><div><b>about 1 mm</b><span>how closely the model matches the filmed core radius at 325 rpm, at 1 g and at 1.8 g</span></div></div>
+ <div class="views">
+  <section class="card wide"><h2>Core radius at three spins and three gravity levels</h2><p>Lines are the model. Dots are averages from the film. The dish wall is at 40 mm.</p><div class="key"><span><i style="background:#1a9d96"></i>94 rpm</span><span><i style="background:var(--water)"></i>325 rpm</span><span><i style="background:var(--heat)"></i>597 rpm</span></div><svg class="chart" id="rgc" viewBox="0 0 900 300" role="img" aria-label="Core radius against gravity for three spin rates, model and film"></svg></section>
+  <section class="card wide"><h2>Film against model</h2><p>Radius of the dry core in millimetres. Tap a clip below the table to see it second by second.</p><div class="tw"><table id="stab"></table></div><div class="bar"><button id="copy">Copy this table for a spreadsheet</button><button id="copys">Copy the selected clip, twice a second</button><span id="copied" class="sub" style="margin:0;align-self:center" role="status"></span></div></section>
+  <section class="card wide"><h2 id="wt">Clip</h2><div class="ticks" id="wins" style="margin-bottom:8px"></div><div class="key"><span><i style="background:var(--mut)"></i>gravity</span><span><i style="background:var(--heat)"></i>core in the film</span><span><i style="background:var(--water)"></i>core in the model</span></div><canvas id="wch" height="300" role="img" aria-label="Gravity and core radius for the selected clip"></canvas></section>
+ </div>
+ <section class="card" style="margin-top:14px"><h2>What the flight data can and cannot say</h2><div class="notes" style="margin-top:6px">
+  <p><b>Can say.</b> Gravity works against the spin. The same 94 rpm that leaves the dish full at 1 g opens a core 30 mm wide in zero g.</p>
+  <p><b>Can say.</b> At 1 g the slowest spin for a core lies between 94 and 325 rpm. A simple model that fits the 325 rpm film puts it near 210 rpm.</p>
+  <p><b>Cannot say.</b> The slowest spin that works in zero g. It is at or below 94 rpm, the gentlest setting flown. Surface tension will set a floor somewhere below that.</p>
+  <p><b>Cannot say.</b> How well real cells would separate. The foam beads are lighter than the liquid and move inward, toward the core. Most cells are denser than their liquid and would move outward.</p></div></section>
+</div>
+
+<!-- ================= try ================= -->
+<div id="v-try" hidden>
+ <div class="views">
+  <section class="card"><h2>Spin a container of water</h2>
+   <ol><li>Find a clear, round, straight-sided container. Measure its inside radius.</li><li>Half fill it with water, add a drop of food dye, and center it on a turntable or lazy Susan.</li><li>Spin it steadily. Wait until the water turns with the container.</li><li>Count the turns in 10 seconds.</li><li>With a ruler held beside it, or from a phone photo, measure how much higher the water stands at the wall than in the middle.</li><li>Enter your numbers at the right. Try several speeds.</li></ol>
+   <p style="margin-top:12px">With no lid in the way, the rise at the wall should be (spin rate)² × radius² ÷ (2 × gravity). What would the same spin do on the Moon?</p></section>
+  <section class="card"><h2>Your measurements</h2><p class="eg" id="eg" hidden>These two rows are example numbers, not measurements. Replace them with your own.</p><div class="rows" id="rows"></div><div class="bar"><button id="addrow">Add a spin</button><button id="clearrows">Clear all</button></div></section>
+  <section class="card"><h2>Measured against predicted</h2><p>Each dot is one of your spins. Dots on the line agree with the formula.</p><svg class="chart" id="pm" viewBox="0 0 520 320" role="img" aria-label="Your measured rise at the wall against the predicted rise"></svg></section>
+  <section class="card"><h2>Your spins, worked out</h2><div class="tw"><table id="ttab"></table></div></section>
+ </div>
+</div>
+
+<p class="sub" style="margin-top:22px">Experiment: Phillip Lewis and his students, Newport Grammar School, Newport, Tennessee. Industry partner: Deepak Sathyanarayan, Goodnaut. Flown with the Space for Teachers Embedded Teacher Program on Novespace flight 482, 20 November 2026. Model and analysis: Carthage College Space Sciences.</p>
+</main>
+<script src="spin.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

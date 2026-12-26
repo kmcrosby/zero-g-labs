@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ferrofluid spike lab</title>
+<meta name="claude:search" content="Interactive ferrofluid simulator and physics tutorial. Change the magnetic field, magnet distance, fluid depth and gravity, and see how many spikes form, how far apart and how tall. Seven guided lessons teach the critical wavelength and the normal-field (Rosensweig) instability. Glossy black spikes in a glass vial on a vermilion ground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171314);--ink:light-dark(#1a1415,#f6efee);--soft:light-dark(#645a5b,#b9adae);--line:light-dark(#ddd3d2,#43393a);--hero:light-dark(#cf3218,#8f200d);--pick:light-dark(#cf3218,#ff7a5c);--panel:light-dark(#fff,#211b1c);--tint:light-dark(#fbe9e4,#33201c);--sun:#ffd54a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:900;text-wrap:balance}h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.hero{background:var(--hero);color:#fff;padding-block:clamp(18px,2.4vw,32px)}
+.top{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;margin-bottom:16px}.top p{max-width:52ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.view{display:grid;grid-template-rows:auto minmax(330px,1fr) auto;gap:8px}.stage{position:relative}
+#gl{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;pointer-events:none}
+.read div{line-height:1.2;font-size:14px}.read b{display:block;font-size:clamp(22px,2.8vw,34px);font-weight:900;font-variant-numeric:tabular-nums}
+#say{font-weight:700;min-height:4.7em;max-width:60ch}
+.panel{background:var(--panel);color:var(--ink);padding:18px;border-radius:10px;display:grid;gap:14px;align-content:start}
+.lesson{background:var(--sun);color:#1a1415;border-radius:10px;padding:16px 18px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}
+.lesson p{max-width:80ch}.lesson #why{font-weight:500}.lesson #why:empty{display:none}
+.steps{display:flex;gap:4px;margin-top:4px}.steps i{height:6px;flex:1;max-width:56px;border-radius:3px;background:#1a141533}.steps i.on{background:#1a1415}
+.nav{display:flex;gap:8px}
+button,select{font:inherit;font-size:16px;font-weight:700;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:inherit;padding:6px 14px;cursor:pointer}
+.lesson button{border-color:#1a1415}.lesson #next{background:#1a1415;color:#fff}.lesson button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}.lesson :focus-visible,.hero canvas:focus-visible{outline-color:#1a1415}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 4px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row label,.row .lb{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}.row output{font-weight:900;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--pick)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:4px 11px;font-size:14px;flex:1 1 auto}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel details summary{cursor:pointer;font-weight:700;min-height:32px}.panel details>div{display:grid;gap:12px;padding-top:8px}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.ck input{width:20px;height:20px;accent-color:var(--pick);flex:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:26px}.two>div{display:grid;gap:10px;align-content:start}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,4vw,56px);align-items:center}
+.stack2{display:grid;gap:14px;align-content:start}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink);font-size:13px;font-family:inherit}svg .m{fill:var(--soft)}
+.tint{background:var(--tint)}
+#map{display:grid;gap:2px;font-size:13px;font-variant-numeric:tabular-nums}
+#map button{border:0;border-radius:3px;min-height:30px;padding:0;font-size:13px;font-weight:700}#map span{align-self:center;text-align:center;font-size:13px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:500}
+.eq{font-family:"STIX Two Text",Georgia,serif;font-size:19px;padding:4px 0}
+pre{overflow:auto;max-height:360px;background:light-dark(#1a1415,#0d0a0b);color:#f6efee;padding:16px;border-radius:8px;font-size:13px;line-height:1.5}
+.more>details{border-top:1px solid var(--line);padding:14px 0}.more summary{cursor:pointer;font-weight:900;font-size:19px;min-height:32px}.more details>div{display:grid;gap:14px;padding-top:14px}
+ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin:5px 0}
+@media(max-width:860px){.lab,.two,.big{grid-template-columns:minmax(0,1fr)}.lesson{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}.read{grid-template-columns:repeat(2,minmax(0,1fr));}.view{grid-template-rows:auto 74vw auto}}
+</style></head><body>
+
+<section class="hero band"><div class="in">
+  <p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
+<div class="top"><h1>Ferrofluid spike lab</h1><p>Pull a magnetic liquid with a magnet and it bristles into spikes. Find out what sets their number, spacing and height, from weightlessness to 2 g.</p></div>
+  <div class="lesson" aria-live="polite"><div><h3 id="lt"></h3><p id="ld"></p><p id="why"></p><div class="steps" id="dots" aria-hidden="true"></div></div>
+    <div class="nav"><button id="prev">Back</button><button id="next">Next</button></div></div>
+  <div class="lab">
+    <div class="view"><p id="say" role="status"></p><div class="stage"><canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional view of the ferrofluid surface. Drag, or use the arrow keys, to turn it."></canvas></div>
+      <div class="read"><div><b id="rn"></b>spikes</div><div><b id="rs"></b><span id="rsl">apart</span></div><div><b id="rh"></b>tall, roughly</div><div><b id="rd"></b>per cm² where they form</div></div></div>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Container"><button id="cD">Wide dish, 10 cm</button><button id="cV">Pope’s vial, 2.4 cm</button></div>
+      <div class="seg" role="group" aria-label="Field"><button id="sU">Even field</button><button id="sM">Magnet underneath</button></div>
+      <div class="row" id="rowB"><label for="B">Applied field <output id="oB"></output></label><input type="range" id="B" min="0" max="80" step="0.5"></div>
+      <div class="row" id="rowgap"><label for="gap">Magnet to bottom of fluid <output id="ogap"></output></label><input type="range" id="gap" min="1" max="20" step="0.5"></div>
+      <div class="row"><label for="g">Gravity <output id="og"></output></label><input type="range" id="g" min="0.01" max="2" step="0.01"><div class="chips" id="gs"></div></div>
+      <div class="row"><label for="depth">Fluid depth <output id="odepth"></output></label><input type="range" id="depth" min="0.5" max="20" step="0.5"></div>
+      <details><summary>Fluid and magnet details</summary><div>
+        <div class="row"><label for="sigma">Surface tension <output id="osigma"></output></label><input type="range" id="sigma" min="5" max="70" step="1"></div>
+        <div class="row"><label for="chi0">How easily it magnetizes (χ₀) <output id="ochi0"></output></label><input type="range" id="chi0" min="0.2" max="3" step="0.1"></div>
+        <div class="row"><label for="Bsat">Strongest magnetization <output id="oBsat"></output></label><input type="range" id="Bsat" min="5" max="60" step="1"></div>
+        <label class="ck"><input type="checkbox" id="oil">Silicone oil on top, not air</label>
+        <label class="ck"><input type="checkbox" id="yoke">Steel plate behind the magnet</label>
+        <label class="ck"><input type="checkbox" id="sudden">Field switched on suddenly</label>
+        <button id="reset">Reset fluid and magnet</button></div></details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Every spacing has a price, and the cheapest one wins</h2>
+  <div class="two">
+    <div><h3>Which ripple appears first?</h3><p>Long ripples lift a lot of liquid against gravity. Short ones stretch the surface. The field needed is lowest in between, at the <b>critical wavelength</b>.</p><svg id="c1" height="290" role="img" aria-label="Field needed for each ripple length"></svg></div>
+    <div><h3>What does gravity do to the spacing?</h3><p id="c2t"></p><svg id="c2" height="290" role="img" aria-label="Wavelength against gravity"></svg></div>
+  </div>
+</div></section>
+
+<section class="band tint"><div class="in big">
+  <div class="stack2"><h2>How many spikes, at every setting</h2><p id="mapt"></p><p>Pick a square to load it above. The outlined square is nearest to your current setting.</p></div>
+  <div><div id="map"></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Why Pope’s flight video may show no spikes</h2>
+  <div class="big" style="margin-top:22px">
+    <div class="stack2"><p>The magnet is only 9 mm across, so its field fades within a few millimetres. In a deep vial, the free surface sits too far away.</p>
+    <p id="popet"></p><p>With the starting fluid values, the bare disc makes no spikes at any distance from 1 to 8 mm, for fluid 1 to 8 mm deep, at 0, 1 or 1.8 g. That depends on two assumed fluid properties. If the fluid magnetizes twice as easily, has a surface tension of 25 mN/m, and the magnet sits on a steel plate, spikes do appear.</p>
+    <p>The fluid depth and the magnet’s distance in flight weren’t recorded in the files used here. Measuring both, and the field at the fluid surface, would settle it.</p></div>
+    <div><svg id="cut" height="330" role="img" aria-label="Scale cutaway of the vial and magnet"></svg></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in more">
+  <h2 style="margin-bottom:18px">For researchers</h2>
+  <details open><summary>How well it matches published experiments</summary><div>
+    <table class="stack"><thead><tr><th>Experiment</th><th>Measured</th><th>This model</th></tr></thead><tbody>
+    <tr><td>Wide dish, even field: threshold <a href="https://arxiv.org/abs/nlin/0604009">Gollwitzer 2007</a></td><td>Measured 16.75 mT (their linear theory: 17.22)</td><td>Model 17.22 mT</td></tr>
+    <tr><td>Same dish: critical wavelength</td><td>9.98 mm (their linear theory)</td><td>Model 9.98 mm</td></tr>
+    <tr><td>29.7 mm vessel, even field <a href="https://arxiv.org/abs/0904.3864">Gollwitzer 2009</a></td><td>Measured one spike, near 16 mT</td><td>Model one spike, 17.2 mT</td></tr>
+    <tr><td>Parabolic flight, 1 cm magnets, 8 mm away <a href="https://pubs.aip.org/aip/adv/article/2/1/012138/21767/Investigations-of-field-instability-of-ferrofluid">Chong 2012</a></td><td>Counted 29 and 25 spikes near 0 g, 28 and 19 at 1 g, 25 and 17 at 1.8 g</td><td>Model 19 at all three</td></tr></tbody></table>
+    <p>The threshold and wavelength are well tested. The count is right to within about a third in the flight case, but the model misses the small rise in count at low gravity. That case also uses an assumed magnet strength and susceptibility.</p></div></details>
+  <details><summary>Equations</summary><div>
+    <p>Standard theory (Cowley and Rosensweig, 1967). A ripple of wavenumber k = 2π/λ grows when</p><p class="eq">μ₀M² k · rT/(1 + rT) &gt; G + σk²</p>
+    <p>M is the fluid’s magnetization from a Langevin curve, r = √(μ<sub>chord</sub> μ<sub>tangent</sub>)/μ₀, and T = (r tanh kd + 1)/(r + tanh kd) accounts for the depth d. For a deep, wide layer this gives</p>
+    <p class="eq">λ<sub>c</sub> = 2π√(σ/G), &nbsp; μ₀M<sub>c</sub>² = 2(1 + 1/r)√(Gσ)</p>
+    <p>G is the fluid’s effective weight per volume, including the pull of a field that fades with height (<a href="https://arxiv.org/abs/1711.09942">Vieu and Walter</a>):</p><p class="eq">G = Δρ g − M ∂B/∂z</p>
+    <p>Spikes on a hexagonal grid stand 2λ/√3 apart, so there are √3/(2λ²) of them per unit area. In a round vial the longest ripple with a crest in the middle has k = 3.83/R.</p></div></details>
+  <details><summary>Approximations</summary><div><ul>
+    <li><b>Field.</b> The magnet’s own vertical field is used. The fluid’s distortion of it and the sideways field are ignored.</li>
+    <li><b>Resting shape.</b> The fluid may heap up over the magnet. That smooth shape balances weight, surface tension and magnetic pull, with neutral walls.</li>
+    <li><b>Local rule.</b> The flat-layer rule is applied at each radius, only where the surface and field are within 45° of level and vertical. This is rough when the spacing is close to the magnet’s own width.</li>
+    <li><b>Count.</b> Spikes sit on a hexagonal grid centred on the axis, at least half a spacing from the wall. Real patterns can shift, so treat counts as good to within a few.</li>
+    <li><b>Height.</b> A curve fitted to one other ferrofluid (Gollwitzer 2007) is scaled by the wavelength. Far above threshold it is an extrapolation.</li>
+    <li><b>Spike shape.</b> The drawn profile is an illustration.</li>
+    <li><b>Time.</b> The page shows the final shape. The animation between settings isn’t a simulation of the motion.</li></ul></div></details>
+  <details><summary>Where each number comes from</summary><div><table class="stack"><thead><tr><th>Input</th><th>Value</th><th>Source</th></tr></thead><tbody id="src"></tbody></table></div></details>
+  <details><summary>Earlier low-gravity work</summary><div><ul>
+    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/037596019190161Z">Pettit and Brand, 1991</a>: parabolic flights in which spacing and threshold at 1.8 g matched the theory, with unexpected patterns near 0.01 g.</li>
+    <li><a href="https://dione.carthage.edu/ojs/index.php/wsc/article/view/157/0">Gear, Rundle, Barhite and Rice, 2016</a>: a Carthage College rocket payload testing the even-field threshold in microgravity.</li>
+    <li><a href="https://pubs.aip.org/aip/adv/article/2/1/012138/21767/Investigations-of-field-instability-of-ferrofluid">Chong, Ho and Ong, 2012</a>: spike counts over permanent magnets at about 0, 1 and 1.8 g.</li></ul></div></details>
+  <details id="pyd"><summary>Python script</summary><div><p>The same model in plain Python, with nothing to install. It runs single cases or sweeps and saves tables. The page uses a JavaScript copy that gives the same numbers.</p>
+    <pre>python3 ferrofluid_spikes.py --gap 2 --depth 1 --g 1.8
+python3 ferrofluid_spikes.py --source uniform --radius 50 --sweep B 0 60 13
+python3 ferrofluid_spikes.py --depth 1 --sweep gap 1 10 10 --csv gap.csv</pre>
+    <div><button id="copy">Copy script</button></div><pre id="py">Loading the script…</pre></div></details>
+</div></section>
+
+<script src="model.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), D = FF.DEFAULTS, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const base = {source: 'uniform', B: 10, g: 1, gap: 4, depth: 6, radius: 50, sigma: D.sigma, chi0: D.chi0, Bsat: D.Bsat, rho_above: 0, yoke: false, sudden: false};
+let S = {...base, B: 30}, step = 0, done = {}, out;
+const fmt = (x, d = 1) => x == null ? '–' : x.toFixed(d), gName = g => g <= .015 ? '≈ 0 g' : g.toFixed(2).replace(/0$/, '') + ' g';
+
+const L = [
+ {t: 'Find the threshold', d: 'These spikes stand in an even magnetic field. Lower the applied field until they vanish, then find the lowest value that brings them back.', set: {...base, B: 30}, ok: () => S.source === 'uniform' && out.count === 0,
+  w: 'The spikes don’t fade away, they collapse. That field is the threshold. Below it, gravity and surface tension flatten every ripple. Above it, magnetism wins and spikes grow.'},
+ {t: 'Try to change the spacing', d: 'Watch the distance between spikes and raise the field to 40 mT or more.', set: {...base, B: 24}, ok: () => S.B >= 40,
+  w: 'They got taller, but the spacing held. It is set by surface tension and weight, through the critical wavelength. For a hexagonal pattern, neighbours stand 1.15 wavelengths apart.'},
+ {t: 'Fly a parabola', d: 'Go to 1.8 g, as in the pull-up, then drop to 0.2 g or less.', set: {...base, B: 30}, ok: () => S.g <= .2,
+  w: 'With less weight to lift, longer ripples win. Wavelength grows as one over the square root of gravity, so a tenth of the gravity spreads spikes about three times wider.'},
+ {t: 'Squeeze it into a vial', d: 'Same fluid, same field. Switch the container to Pope’s vial.', set: {...base, B: 30}, ok: () => S.radius === 12,
+  w: 'A 2.4 cm vial has room for just one spike at this spacing. A published experiment in a 3 cm vessel saw exactly that: one spike in the middle.'},
+ {t: 'Swap in a real magnet', d: 'Now a 9 mm magnet on a steel plate sits under a shallow pool. Move it closer until at least four spikes form.', set: {...base, source: 'magnet', radius: 12, gap: 8, depth: 1, yoke: true}, ok: () => S.source === 'magnet' && out.count >= 4,
+  w: 'The field fades fast with height, which drags the fluid down as if it weighed far more. More effective weight means shorter ripples, so more spikes fit.'},
+ {t: 'Switch gravity off', d: 'Keep the magnet close and drop gravity to about zero. What happens to the count?', set: {...base, source: 'magnet', radius: 12, gap: 3, depth: 1, yoke: true}, ok: () => S.source === 'magnet' && S.g <= .05,
+  w: 'Almost nothing changes. This close, the magnet’s own pull outweighs Earth’s many times over. To see gravity matter, use an even field or a magnet that is bigger and further away.'},
+ {t: 'Solve Pope’s vial', d: 'With the vial filled 6 mm deep and the magnet 4 mm below, no spikes form. Change anything you like to get some.', set: {...base, source: 'magnet', radius: 12, gap: 4, depth: 6}, ok: () => out.count > 0,
+  w: 'The surface needs a stronger field that fades less with height. An even field, a wider magnet, or a shallow layer over a steel-backed magnet would each make a better flight experiment.'}];
+
+function lesson(i, load) {
+  step = i; const l = L[i];
+  $('lt').textContent = `Lesson ${i + 1} of ${L.length}: ${l.t}`; $('ld').textContent = l.d;
+  $('dots').innerHTML = L.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
+  $('prev').disabled = i === 0; $('next').disabled = i === L.length - 1; $('why').textContent = done[i] ? l.w : '';
+  if (load) { S = {...l.set}; update(); }
+}
+$('prev').onclick = () => lesson(step - 1, true); $('next').onclick = () => lesson(step + 1, true);
+
+/* ---------- controls ---------- */
+const sl = {B: v => `${v} mT`, gap: v => `${v} mm`, g: gName, depth: v => `${v} mm`, sigma: v => `${v} mN/m`, chi0: v => v.toFixed(1), Bsat: v => `${v} mT`};
+for (const k in sl) $(k).addEventListener('input', e => { S[k] = +e.target.value; update(); });
+const pick = (id, k, v) => $(id).onclick = () => { S[k] = v; update(); };
+pick('cD', 'radius', 50); pick('cV', 'radius', 12); pick('sU', 'source', 'uniform'); pick('sM', 'source', 'magnet');
+$('oil').onchange = e => { S.rho_above = e.target.checked ? 965 : 0; update(); };
+for (const k of ['yoke', 'sudden']) $(k).onchange = e => { S[k] = e.target.checked; update(); };
+$('reset').onclick = () => { for (const k of ['sigma', 'chi0', 'Bsat', 'rho_above', 'yoke', 'sudden']) S[k] = base[k]; update(); };
+const GS = [['≈ 0', .01], ['Moon', .17], ['Mars', .38], ['Earth', 1], ['Pull-up', 1.8]];
+$('gs').innerHTML = GS.map(([n, v]) => `<button data-g="${v}">${n}</button>`).join('');
+$('gs').onclick = e => { const v = e.target.dataset.g; if (v) { S.g = +v; update(); } };
+
+function sync() {
+  for (const k in sl) { $(k).value = S[k]; $('o' + k).textContent = sl[k](S[k]); }
+  const press = (id, on) => $(id).setAttribute('aria-pressed', on);
+  press('cD', S.radius === 50); press('cV', S.radius === 12); press('sU', S.source === 'uniform'); press('sM', S.source === 'magnet');
+  $('rowB').hidden = S.source !== 'uniform'; $('rowgap').hidden = S.source !== 'magnet';
+  $('oil').checked = S.rho_above > 0; $('yoke').checked = S.yoke; $('sudden').checked = S.sudden;
+  for (const b of $('gs').children) press2(b, Math.abs(+b.dataset.g - S.g) < .005);
+}
+const press2 = (b, on) => b.setAttribute('aria-pressed', on);
+
+let slow;
+function update() {
+  sync(); out = FF.predict(S);
+  const n = out.count, ge = out.G_eff;
+  $('rn').textContent = n; $('rs').textContent = n ? fmt(n > 1 ? out.spacing : out.wavelength) + ' mm' : '–'; $('rsl').textContent = n === 1 ? 'critical wavelength' : 'apart';
+  $('rh').textContent = n ? fmt(out.height) + ' mm' : '–'; $('rd').textContent = n ? fmt(out.density, out.density < 1 ? 2 : 1) : '–';
+  let t;
+  if (!n) t = `No spikes. The field is ${fmt(out.B_surface)} mT at the surface, and magnetism has ${out.S < .01 ? 'under 1' : Math.min(99, Math.round(out.S * 100))}% of the push that spikes need.`;
+  else t = `${n === 1 ? 'One spike' : n + ' spikes'}. Magnetism has ${fmt(out.S)} times the push that spikes need.`;
+  if (S.source === 'magnet') t += ` The magnet makes the fluid at the centre act as if it were in ${ge > 1e3 ? 'over 1,000' : fmt(ge, ge < 10 ? 1 : 0)} g.`;
+  if (out.capped) t += ' Height is limited by the fluid depth.';
+  if (!out.converged) t += ' Here the surface flips between two shapes, so treat this result as uncertain.';
+  $('say').textContent = t;
+  if (!done[step] && L[step].ok()) { done[step] = true; $('why').textContent = L[step].w; }
+  shape(); chart1(); cutaway(); clearTimeout(slow); slow = setTimeout(() => { chart2(); map(); }, 120);
+}
+
+/* ---------- 3D view ---------- */
+const cv = $('gl'), gl = cv.getContext('webgl', {alpha: true, antialias: true, premultipliedAlpha: false}), N = 180;
+let zNow = new Float32Array(N * N), zTo = zNow, t0 = 0, zFrom = zNow, az = .5, el = .5, raf = 0;
+const cap = s => s >= 1 ? 0 : Math.pow((1 + Math.cos(Math.PI * s)) / 2, 1.7);
+function shape() {
+  const R = S.radius, z = new Float32Array(N * N), prof = out.profile, dr = R / prof.length, w = out.count ? Math.min(out.spacing, 1.9 * R) * .52 : 1;
+  let sum = 0, c = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (2 * i / (N - 1) - 1) * R, y = (2 * j / (N - 1) - 1) * R, r = Math.min(Math.hypot(x, y), R), q = Math.min(r / dr - .5, prof.length - 1.001), a = Math.max(0, Math.floor(q)), f = Math.max(0, q - a);
+    let add = 0;
+    for (const s of out.spikes) { const dd = Math.hypot(x - s[0], y - s[1]); if (dd < w) add += s[2] * 1.12 * cap(dd / w); }
+    z[j * N + i] = (prof[a].h * (1 - f) + prof[a + 1].h * f) * 1e3 + add; if (Math.hypot(x, y) <= R) { sum += add; c++; }
+  }
+  const m = sum / c; for (let i = 0; i < z.length; i++) z[i] = Math.max(z[i] - m, -S.depth * .97);
+  if (z.R !== R) z.R = R;
+  zFrom = zNow.R === R && !calm ? Float32Array.from(zNow) : z; zFrom.R = R; zTo = z; t0 = performance.now(); kick();
+}
+const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+let P1, P2, bufZ, bufXY, bufI, count, bufL;
+if (gl) {
+  gl.getExtension('OES_element_index_uint');
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
+  P1 = prog(`attribute vec2 a;attribute vec3 b;uniform mat4 m;uniform float R;varying vec3 n,w;varying vec2 q;void main(){q=a;w=vec3(a*R,b.x);n=normalize(vec3(-b.y,-b.z,1.));gl_Position=m*vec4(w,1.);}`,
+   `precision highp float;varying vec3 n,w;varying vec2 q;uniform vec3 e;uniform vec3 bg;uniform float R;
+    vec3 sky(vec3 d){vec3 c=mix(vec3(.02),bg*.55,smoothstep(-.3,.5,d.z)*.5);
+     float s1=smoothstep(.12,.0,abs(d.x-.55)-.10)*smoothstep(.1,.3,d.z);float s2=smoothstep(.06,.0,abs(d.y+.62)-.05)*smoothstep(.0,.2,d.z);float s3=smoothstep(.90,.97,d.z);
+     return c+vec3(1.,.98,.95)*(s1*.95+s2*.6+s3*.5);}
+    void main(){if(dot(q,q)>1.)discard;vec3 N=normalize(n),V=normalize(e-w);vec3 r=reflect(-V,N);float f=.10+.9*pow(1.-max(dot(N,V),0.),4.);
+     vec3 c=vec3(.012,.010,.011)+sky(r)*(f+.12);c*=mix(.75,1.,smoothstep(1.,.93,dot(q,q)));gl_FragColor=vec4(pow(c,vec3(.8)),1.);}`);
+  P2 = prog(`attribute vec3 a;attribute vec4 c;uniform mat4 m;varying vec4 v;void main(){v=c;gl_Position=m*vec4(a,1.);}`, `precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}`);
+  const xy = new Float32Array(N * N * 2), id = new Uint32Array((N - 1) * (N - 1) * 6); let k = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { xy[2 * (j * N + i)] = 2 * i / (N - 1) - 1; xy[2 * (j * N + i) + 1] = 2 * j / (N - 1) - 1; }
+  for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i; id.set([a, a + 1, a + N, a + 1, a + N + 1, a + N], k); k += 6; }
+  count = k; bufXY = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufXY); gl.bufferData(gl.ARRAY_BUFFER, xy, gl.STATIC_DRAW);
+  bufI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, id, gl.STATIC_DRAW); bufZ = gl.createBuffer(); bufL = gl.createBuffer();
+}
+const mul = (a, b) => { const o = Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; };
+const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function camera(R, asp) {
+  const lo = -(S.depth + (S.source === 'magnet' ? S.gap + 3 : 0)), hi = Math.max(R * .35, out.height), mid = (lo + hi) / 2, rad = Math.hypot(R * 1.05, (hi - lo) / 2);
+  const F = 3.2, dist = rad * F * Math.max(1.02, 1.12 / asp), at = [0, 0, mid - rad * .1], e = [at[0] + dist * Math.cos(el) * Math.sin(az), at[1] - dist * Math.cos(el) * Math.cos(az), at[2] + dist * Math.sin(el)];
+  const z = norm(e.map((v, i) => v - at[i])), x = norm(cross([0, 0, 1], z)), y = cross(z, x), nr = dist * .2, fr = dist * 4, V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+  const PR = [F / asp, 0, 0, 0, 0, F, 0, 0, 0, 0, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0];
+  return {m: mul(PR, V), e};
+}
+function solid(R) {                                        // glass wall, floor, fluid side and magnet, as coloured triangles
+  const o = [], q = 72, tri = (...v) => o.push(...v);
+  const ring = (r0, z0, r1, z1, c0, c1, lit) => { for (let i = 0; i < q; i++) { const a = 2 * Math.PI * i / q, b = 2 * Math.PI * (i + 1) / q, k = lit ? .72 + .28 * Math.cos((a + b) / 2 - az - .6) : 1, C = c => [c[0] * k, c[1] * k, c[2] * k, c[3]];
+    const p = (r, z, t) => [r * Math.sin(t), -r * Math.cos(t), z]; const A = [...p(r0, z0, a), ...C(c0)], B = [...p(r0, z0, b), ...C(c0)], X = [...p(r1, z1, a), ...C(c1)], Y = [...p(r1, z1, b), ...C(c1)]; tri(...A, ...B, ...X, ...B, ...Y, ...X); } };
+  const d = S.depth, back = [], wall = [1, 1, 1, .10], rim = [1, 1, 1, .75], k = [.03, .025, .027, 1];
+  const parts = {};
+  const take = f => { o.length = 0; f(); return new Float32Array(o); };
+  parts.mag = take(() => { if (S.source !== 'magnet') return; const z = -d - S.gap, a = 4.5, s = [.86, .87, .9, 1]; ring(a, z - 3, a, z, s, s, 1); ring(0, z, a, z, [.95, .95, .97, 1], [.86, .86, .9, 1]); if (S.yoke) { ring(10, z - 7, 10, z - 3, [.35, .36, .4, 1], [.35, .36, .4, 1], 1); ring(0, z - 3, 10, z - 3, [.5, .5, .55, 1], [.45, .45, .5, 1]); } });
+  const edge = i => { const t = 2 * Math.PI * i / q, x = Math.sin(t), y = -Math.cos(t), I = Math.round((x * .992 + 1) / 2 * (N - 1)), J = Math.round((y * .992 + 1) / 2 * (N - 1)); return zNow[J * N + I]; };
+  parts.side = take(() => { for (let i = 0; i < q; i++) { const a = 2 * Math.PI * i / q, b = 2 * Math.PI * (i + 1) / q, kk = Math.max(0, Math.cos((a + b) / 2 - az - .7)) ** 14 * .5 + Math.max(0, Math.cos((a + b) / 2 - az + 1)) ** 40 * .35, c = [.03 + kk, .025 + kk, .027 + kk, 1];
+    const p = (z, t) => [R * Math.sin(t), -R * Math.cos(t), z, ...c]; tri(...p(-d, a), ...p(-d, b), ...p(edge(i), a), ...p(-d, b), ...p(edge(i + 1), b), ...p(edge(i), a)); } });
+  const top = R * .55;
+  parts.glass = take(() => { ring(R * 1.025, -d - R * .03, R * 1.025, top, wall, [1, 1, 1, .16]); ring(R * 1.0, top, R * 1.05, top, rim, rim); ring(R * .9, -d - R * .03, R * 1.03, -d - R * .03, [1, 1, 1, .05], [1, 1, 1, .5]); });
+  return parts;
+}
+function frame(now) {
+  raf = 0; const f = calm ? 1 : Math.min(1, (now - t0) / 420), k = 1 - (1 - f) ** 3; const z = new Float32Array(N * N); for (let i = 0; i < z.length; i++) z[i] = zFrom[i] + (zTo[i] - zFrom[i]) * k; z.R = zTo.R; zNow = z;
+  if (!gl) return; const w = cv.clientWidth, h = cv.clientHeight, dp = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(w * dp) || cv.height !== Math.round(h * dp)) { cv.width = Math.round(w * dp); cv.height = Math.round(h * dp); }
+  const R = S.radius, {m, e} = camera(R, w / h), v = new Float32Array(N * N * 3), st = 2 * R / (N - 1);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * N + i, l = i ? a - 1 : a, r = i < N - 1 ? a + 1 : a, b = j ? a - N : a, t = j < N - 1 ? a + N : a; v[3 * a] = z[a]; v[3 * a + 1] = (z[r] - z[l]) / ((r - l) * st); v[3 * a + 2] = (z[t] - z[b]) / ((t - b) / N * st); }
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const U = (p, n) => gl.getUniformLocation(p, n), parts = solid(R);
+  const flat = a => { if (!a.length) return; gl.useProgram(P2); gl.uniformMatrix4fv(U(P2, 'm'), false, m); gl.bindBuffer(gl.ARRAY_BUFFER, bufL); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); const A = gl.getAttribLocation(P2, 'a'), C = gl.getAttribLocation(P2, 'c'); gl.enableVertexAttribArray(A); gl.enableVertexAttribArray(C); gl.vertexAttribPointer(A, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(C, 4, gl.FLOAT, false, 28, 12); gl.drawArrays(gl.TRIANGLES, 0, a.length / 7); gl.disableVertexAttribArray(A); gl.disableVertexAttribArray(C); };
+  flat(parts.mag); flat(parts.side);
+  gl.useProgram(P1); const A = gl.getAttribLocation(P1, 'a'), B = gl.getAttribLocation(P1, 'b'); gl.enableVertexAttribArray(A); gl.enableVertexAttribArray(B);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufXY); gl.vertexAttribPointer(A, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bufZ); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(B, 3, gl.FLOAT, false, 0, 0);
+  gl.uniformMatrix4fv(U(P1, 'm'), false, m); gl.uniform1f(U(P1, 'R'), R); gl.uniform3fv(U(P1, 'e'), e); gl.uniform3f(U(P1, 'bg'), .81, .2, .09); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufI); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+  gl.disableVertexAttribArray(A); gl.disableVertexAttribArray(B); gl.depthMask(false); flat(parts.glass); gl.depthMask(true);
+  if (f < 1) kick();
+}
+if (!gl) cv.style.display = 'none';
+let drag; const turn = (dx, dy) => { az += dx; el = Math.max(.12, Math.min(1.4, el + dy)); kick(); };
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; turn(-(e.clientX - drag[0]) * .008, (e.clientY - drag[1]) * .006); drag = [e.clientX, e.clientY]; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => drag = null);
+cv.addEventListener('keydown', e => { const k = {ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08]}[e.key]; if (k) { e.preventDefault(); turn(...k); } });
+
+/* ---------- charts ---------- */
+const path = p => 'M' + p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L');
+const tx = (x, y, s, a = 'start', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
+function chart1() {
+  const v = $('c1'), W = v.clientWidth, H = 290, l = 38, b = 40, t = 22, mid = out.profile.filter(q => q.level).reduce((a, q) => q.S > a.S ? q : a, out.profile[0]), G = mid.G, sig = S.sigma * 1e-3, thick = S.depth * 1e-3 + mid.h;
+  const need = lam => { const k = 2 * Math.PI / (lam * 1e-3); let lo = 0, hi = .4; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2, f = FF.fluidState(m, S); if (FF.liftTerm(f.M, f.r, thick)(k) > G + sig * k * k) hi = m; else lo = m; } return hi * 1e3; };
+  const lc = 2e3 * Math.PI * Math.sqrt(sig / G), x0 = lc / 5, x1 = lc * 5, best = need(lc), here = mid.B * 1e3, top = Math.max(best * 2.2, Math.min(here * 1.25, best * 4)), X = q => l + Math.log(q / x0) / Math.log(x1 / x0) * (W - l - 8), Y = q => H - b - Math.min(q, top * 1.05) / top * (H - b - t);
+  const pts = []; for (let i = 0; i <= 80; i++) { const q = x0 * (x1 / x0) ** (i / 80), n = need(q); if (n < top * 1.02) pts.push([X(q), Y(n)]); }
+  if (pts.length < 2) { v.innerHTML = tx(l, H / 2, 'This fluid saturates before any ripple can grow here.'); return; }
+  const area = path(pts) + `L${pts.at(-1)[0]} ${t}L${pts[0][0]} ${t}Z`, tick = [lc / 4, lc / 2, lc, lc * 2, lc * 4];
+  v.innerHTML = `<path d="${area}" fill="var(--tint)"/><path d="${path(pts)}" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="${l}" x2="${W}" y1="${H - b}" y2="${H - b}" stroke="var(--line)"/>` +
+   `<line x1="${X(lc)}" x2="${X(lc)}" y1="${Y(best)}" y2="${H - b}" stroke="var(--pick)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${X(lc)}" cy="${Y(best)}" r="6" fill="var(--pick)"/>` +
+   `<line x1="${l}" x2="${W}" y1="${Y(here)}" y2="${Y(here)}" stroke="var(--pick)" stroke-width="2.5"/>` + tx(X(lc) + 9, Y(here) + (Y(here) > Y(best) ? 18 : -8), `your field, ${fmt(here)} mT`) +
+   (Y(here) > t + 48 ? tx(X(lc), t + 14, 'ripples grow', 'middle') : '') + tx(X(lc) + 9, H - b - 9, 'critical wavelength')  +
+   tick.map(q => tx(X(q), H - b + 18, q < 10 ? q.toFixed(1) : q.toFixed(0), 'middle', 'm')).join('') + tx(W, H - 4, 'ripple length (mm)', 'end', 'm') + tx(0, 12, 'field needed (mT)', 'start', 'm') + [0, .5, 1].map(q => tx(l - 6, Y(top * q) + 4, (top * q).toFixed(0), 'end', 'm')).join('');
+}
+function chart2() {
+  const v = $('c2'), W = v.clientWidth, H = 290, l = 38, b = 40, t = 22, gs = Array.from({length: 30}, (_, i) => .01 * 200 ** (i / 29)), top = 60, mag = S.source === 'magnet';
+  const X = g => l + Math.log(g / .01) / Math.log(200) * (W - l - 8), Y = q => H - b - Math.min(q, top) / top * (H - b - t);
+  const a = [], m = []; for (const g of gs) { const w = FF.wavelengthFree({...FF.DEFAULTS, ...S, g}); if (w <= top) a.push([X(g), Y(w)]); if (mag) { const o = FF.predict({...S, g, sudden: false}); m.push([X(g), Y(o.wavelength)]); } }
+  const wide = 1.64 * S.radius, now = mag ? out.wavelength : FF.wavelengthFree({...FF.DEFAULTS, ...S});
+  $('c2t').textContent = mag ? 'In an even field the wavelength runs away as gravity vanishes. The magnet’s pull stands in for weight, so its curve stays much flatter.' : 'It grows as one over the square root of gravity. Once it outgrows the container, the walls decide the pattern instead.';
+  v.innerHTML = `<line x1="${l}" x2="${W}" y1="${H - b}" y2="${H - b}" stroke="var(--line)"/>` + (wide < top ? `<line x1="${l}" x2="${W}" y1="${Y(wide)}" y2="${Y(wide)}" stroke="var(--soft)" stroke-dasharray="4 4"/>` + tx(l + 4, Y(wide) - 7, 'longest that fits this vial', 'start', 'm') : '') +
+   `<path d="${path(a)}" fill="none" stroke="var(--ink)" stroke-width="3"/>` + tx(a[0][0] + 10, t + 6, 'even field, no walls') + (mag ? `<path d="${path(m)}" fill="none" stroke="var(--pick)" stroke-width="3"/>` + tx(l + 4, m[0][1] > H - b - 34 ? m[0][1] - 9 : m[0][1] + 20, 'over this magnet, at the centre') : '') +
+   (now <= top ? `<circle cx="${X(S.g)}" cy="${Y(now)}" r="7" fill="var(--pick)"/>` + tx(Math.min(X(S.g), W - 24), Y(now) + (mag && Y(now) < H - b - 26 ? 20 : -13), fmt(now) + ' mm', 'middle') : '') +
+   [[.01, '0.01'], [.1, '0.1'], [1, '1'], [1.8, '']].map(([g, s]) => tx(X(g), H - b + 18, s, 'middle', 'm')).join('') + [0, 20, 40, 60].map(q => tx(l - 6, Y(q) + 4, q, 'end', 'm')).join('') + tx(W, H - 4, 'gravity (g)', 'end', 'm') + tx(0, 12, 'critical wavelength (mm)', 'start', 'm');
+}
+const MG = [.01, .1, .17, .38, .7, 1, 1.4, 1.8];
+function map() {
+  const mag = S.source === 'magnet', key = mag ? 'gap' : 'B', ys = mag ? [1, 1.5, 2, 3, 4, 5, 6, 8, 10] : [80, 60, 50, 40, 30, 25, 20, 15, 10], near = (a, v) => a.reduce((p, q) => Math.abs(q - v) < Math.abs(p - v) ? q : p), gy = near(ys, S[key]), gx = near(MG, S.g);
+  $('mapt').textContent = `${mag ? 'Down the side: distance from the magnet to the bottom of the fluid, in mm.' : 'Down the side: applied field, in mT.'} Along the bottom: gravity, in g. The numbers are predicted spikes for ${S.radius === 12 ? 'the vial' : 'the dish'} with ${S.depth} mm of fluid.`;
+  const res = ys.map(y => MG.map(g => FF.predict({...S, [key]: y, g}).count)), hi = Math.max(1, ...res.flat()), m = $('map');
+  if (!res.flat().some(Boolean)) $('mapt').textContent += ' No setting in this grid makes a spike.';
+  m.style.gridTemplateColumns = `34px repeat(${MG.length},minmax(0,1fr))`;
+  m.innerHTML = ys.map((y, i) => `<span>${y}</span>` + MG.map((g, j) => { const c = res[i][j], p = c ? Math.round(18 + 82 * Math.log(1 + c) / Math.log(1 + hi)) : 0; return `<button data-y="${y}" data-g="${g}" aria-label="${c} spikes at ${y} ${mag ? 'mm' : 'mT'} and ${g} g" style="background:${c ? `color-mix(in srgb,var(--hero) ${p}%,var(--bg))` : 'var(--bg)'};color:${p > 60 ? '#fff' : 'var(--ink)'}${y === gy && g === gx ? ';outline:3px solid var(--ink);z-index:1;position:relative' : ''}">${c || '·'}</button>`; }).join('')).join('') + '<span></span>' + MG.map(g => `<span>${g}</span>`).join('');
+}
+$('map').onclick = e => { const d = e.target.dataset; if (!d.g) return; S.g = +d.g; S[S.source === 'magnet' ? 'gap' : 'B'] = +d.y; update(); document.querySelector('.lab').scrollIntoView({behavior: calm ? 'auto' : 'smooth'}); };
+
+/* ---------- cutaway, to scale: field strength above the magnet against the field spikes need ---------- */
+function cutaway() {
+  const v = $('cut'), W = v.clientWidth, H = 330, p = {...S, source: 'magnet', radius: 12}, o = S.source === 'magnet' && S.radius === 12 ? out : FF.predict(p), th = FF.thresholdB({...FF.DEFAULTS, ...p});
+  const span = Math.max(26, S.gap + S.depth + 9), u = (H - 40) / (span + 3), X = Math.max(14 * u, W * .27), Y = z => H - 12 - (z + 3) * u, B = z => FF.magnetBz(1e-9, z * 1e-3, {...FF.DEFAULTS, ...p}) * 1e3;
+  let lim = 0; if (th) for (let z = 0; z < span; z += .1) if (B(z) >= th) lim = z;
+  const n = o.profile.length, half = o.profile.map((q, i) => [(i + .5) * 12 / n, S.gap + S.depth + q.h * 1e3]), line = [...half].reverse().map(([r, z]) => [X - r * u, Y(z)]).concat(half.map(([r, z]) => [X + r * u, Y(z)]));
+  const L0 = X - 12 * u, R0 = X + 12 * u, sx = Math.min(R0 + 14, W * .62);
+  let g = `<path d="${path(line)}L${R0} ${Y(S.gap)}L${L0} ${Y(S.gap)}Z" fill="light-dark(#1a1415,#000)" stroke="var(--soft)"/><path d="M${L0} 14V${Y(S.gap)}H${R0}V14" fill="none" stroke="var(--ink)" stroke-width="2.5"/>` +
+   `<rect x="${X - 4.5 * u}" y="${Y(0)}" width="${9 * u}" height="${3 * u}" fill="var(--soft)"/>` + (S.yoke ? `<rect x="${X - 10 * u}" y="${Y(-3)}" width="${20 * u}" height="6" fill="var(--ink)"/>` : '');
+  if (lim > 0) g += `<line x1="${L0 - 6}" x2="${W}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="var(--pick)" stroke-width="2.5" stroke-dasharray="6 5"/>` + tx(sx, Y(lim) - 8, `${fmt(th, 0)} mT up to here`);
+  const zs = S.gap + S.depth + o.profile[0].h * 1e3; g += `<circle cx="${X}" cy="${Y(zs)}" r="6" fill="var(--sun)" stroke="var(--ink)"/>` + tx(sx, Y(zs) + (Math.abs(Y(zs) - Y(lim)) < 24 ? (zs > lim ? -26 : 20) : 4), `surface: ${fmt(o.B_surface)} mT`) + tx(sx, Y(-1.5) + 4, 'magnet, 9 mm wide');
+  v.innerHTML = g;
+  $('popet').textContent = `With your current ${S.depth} mm of fluid and the magnet ${S.gap} mm below it, the surface feels ${fmt(o.B_surface)} mT. ${th ? `Even a perfectly level field would have to reach ${fmt(th, 0)} mT to raise spikes, and a fading field like the magnet’s has to be stronger still.` : 'This fluid can’t reach the threshold at any field.'} The model predicts ${o.count ? o.count === 1 ? 'one spike' : o.count + ' spikes' : 'no spikes'}.`;
+}
+$('src').innerHTML = [['Vial', '2.4 cm wide, 8 cm tall', 'Documented: Pope’s block diagram'], ['Magnet', 'N42 disc, 9 × 3 mm, 0.32 T at its face', 'Documented: Pope’s magnet sheet'], ['Ferrofluid', 'Ferrotec TC3030W, water-based', 'Documented: Pope’s safety data sheet'],
+ ['Saturation, density', '30 mT, 1.34 g/cm³ at 25 °C', '<a href="https://eclab01.nagaokaut.ac.jp/papers/2026/0730_anazawa.pdf">Published for TC3030W</a>'], ['Magnet under each vial', 'one, centred', 'Assumed: the flown layout isn’t recorded'], ['Magnet distance, fluid depth', '4 mm and 6 mm to start', 'Assumed: use the sliders'],
+ ['Surface tension', '40 mN/m', 'Assumed: no published value found'], ['Susceptibility χ₀', '1.0', 'Assumed: no published value found'], ['Steel yoke', 'off; the switch models an ideal plate', 'Listed on the magnet sheet, position unknown'], ['Silicone oil', '965 kg/m³', 'Assumed typical density. Lower the surface tension too, since an oil boundary has less.']].map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+
+let code = ''; fetch('ferrofluid_spikes.py').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { code = t; $('py').textContent = t; }).catch(() => $('py').textContent = 'The script didn’t load. Reload the page to try again.');
+$('copy').onclick = () => navigator.clipboard.writeText(code).then(() => $('copy').textContent = 'Copied', () => $('copy').textContent = 'Couldn’t copy, select the text below');
+
+const ro = new ResizeObserver(() => { if (!out) return; chart1(); chart2(); cutaway(); kick(); }); for (const i of ['c1', 'c2', 'cut', 'gl']) ro.observe($(i));
+function start(d) { if (d && d.S) { S = {...base, ...d.S}; done = d.done || {}; lesson(d.step || 0, false); update(); } else lesson(0, true); }
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({S, step, done})); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+window.lab = {set: o => { Object.assign(S, o); update(); }, get out() { return out; }, lesson, L, get S() { return S; }, get done() { return done; }};
+}
+</script></body></html>
