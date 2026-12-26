@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Artificial Gravity Lab</title>
+<meta name="claude:search" content="Interactive lab on artificial gravity from the Project Hail Mary Challenge. Design a two-module spinning spacecraft with sliders for rotation rate, radius and mass ratio, and see the gravity at the crew module on live plots. Shows the four winning classroom designs that flew on a zero-g research flight, their measured accelerations, and ideas to explore further, including a falling-ball demonstration and a tabletop activity. Navy and amber, works on a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;800&display=swap">
+<style>
+/* layout idea: tabs across the top; each tab is a stage on the left with controls on the right, cards below */
+:root{color-scheme:light;--bg:#eff0f5;--panel:#fff;--ink:#141a2e;--mut:#59617a;--line:#d3d7e4;--water:#b45309;--heat:#0e7490;--sel:#fdeed9;--warnbg:#fdf0d8;--warn:#7a4a00;--stage:#e1e4ee;--disp:"Lexend","Avenir Next","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d101b;--panel:#171b2b;--ink:#eaedf6;--mut:#a2aac2;--line:#2f3550;--water:#f5a54a;--heat:#5cc8dc;--sel:#3a2a14;--warnbg:#3a2c12;--warn:#ffcf85;--stage:#12162a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d101b;--panel:#171b2b;--ink:#eaedf6;--mut:#a2aac2;--line:#2f3550;--water:#f5a54a;--heat:#5cc8dc;--sel:#3a2a14;--warnbg:#3a2c12;--warn:#ffcf85;--stage:#12162a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp)}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+h1{font-size:1.5rem;font-weight:800;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1rem;font-weight:600;margin:0 0 2px;text-wrap:balance}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{color:var(--mut);font-size:.93rem;margin:3px 0 12px;max-width:72ch}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--water);box-shadow:inset 0 0 0 1px var(--water)}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 8px;font-size:.9rem;font-weight:600"><a href="../" style="color:inherit">← All Zero-g Classroom Labs</a></p>
+<h1>Artificial Gravity Lab</h1>
+<p class="sub">The Project Hail Mary Challenge asked classrooms to design a spacecraft that spins to make its own gravity: a crew module and a propulsion module joined by a tether, turning about their balance point. Four winning designs flew on a zero-g research flight. Design your own here, then see how theirs did.</p>
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{font-weight:600}
+.lab{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1fr) 372px}}
+.stage{border-radius:14px;background:var(--stage);padding:10px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 4px 8px}
+.read b{display:block;font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.read span{font-size:.82rem;color:var(--mut);line-height:1.25;display:block}
+.simrow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+
+.cellc{width:100%;display:block;border-radius:6px;background:#0a0e1e}
+.simrow h2{font-size:.9rem}.simrow p{font-size:.84rem;color:var(--mut);margin-bottom:4px}
+.simrow canvas.tr{width:100%;display:block}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.say{margin-top:10px;padding:0 2px;min-height:4.5em}
+.ctl{display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lbl{font-weight:600;font-size:.92rem;padding:0;margin-bottom:5px;display:flex;justify-content:space-between;width:100%;gap:8px}
+.lbl output{font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{padding:6px 4px;font-size:.92rem}
+input[type=range]{width:100%;height:32px;accent-color:var(--water);margin:0;display:block}
+.ticks{display:flex;gap:6px;flex-wrap:wrap}.ticks button{font-size:.84rem;padding:2px 10px;min-width:44px;min-height:36px}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:.92rem}.ck input{width:20px;height:20px;accent-color:var(--water);flex:none}
+.views{display:grid;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.views{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.card p{font-size:.88rem;color:var(--mut);margin-bottom:8px;max-width:72ch}
+.card canvas{width:100%;display:block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;margin:2px 0 6px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details{margin-top:18px;background:var(--panel);border-radius:14px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.notes{font-size:.92rem;max-width:74ch}.notes p{margin:0 0 9px}
+.duo{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:640px}
+.film{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.film video{width:100%;display:block}.film canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pane h2{margin:0 0 6px}.pane p{font-size:.84rem;color:var(--mut);margin-top:6px}
+.flow{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}.flow input[type=range]{flex:1 1 200px}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 14px}.row fieldset{flex:1 1 260px;max-width:520px}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.split{grid-template-columns:minmax(0,640px) minmax(0,1fr)}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mut);font-weight:600}
+tbody tr.pick{cursor:pointer}tbody tr[aria-selected=true]{background:var(--sel)}
+.chart{width:100%;display:block;height:auto}.chart text{fill:var(--mut);font-size:12px;font-family:inherit}.chart .ax{stroke:var(--line);stroke-width:1}
+.big3{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}@media(max-width:620px){.big3{grid-template-columns:minmax(0,1fr)}}
+.big3 div{background:var(--panel);border-radius:14px;padding:12px 14px}.big3 b{display:block;font-size:1.6rem;font-weight:800;line-height:1.15}.big3 span{font-size:.86rem;color:var(--mut)}
+.rows{display:grid;gap:8px}
+.rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end}
+.rw label{font-size:.8rem;color:var(--mut);display:block}
+.rw input,.num{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:6px 10px;width:100%}
+.rw button{padding:0;min-width:44px}
+.eg{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:.88rem;margin-bottom:10px}
+ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
+.step{font-weight:600;margin:8px 0 6px}
+.teams{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:820px){.teams{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.team{background:var(--panel);border-radius:14px;padding:14px;border-top:6px solid var(--c);display:grid;gap:10px;align-content:start}
+.team .hd{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:12px;align-items:center}.team .hd img{width:72px;height:72px;object-fit:cover;border-radius:50%}.team .hd img.pt{border-radius:8px;object-fit:contain}
+.team h2{font-size:1.15rem}.team .who{font-size:.88rem;color:var(--mut)}
+.team dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}.team dt{font-size:.76rem;color:var(--mut);line-height:1.2}.team dd{margin:0;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.team .dr{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;display:block}
+.team p{font-size:.9rem}
+.fig{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;display:block;margin-top:8px}
+.vidw{max-width:230px}.vidw video{width:100%;display:block;border-radius:10px;background:#000}
+</style><div class="tabs" id="tabs" role="group" aria-label="Views"><button data-v="design">Design a ship</button><button data-v="teams">Four designs</button><button data-v="flight">Flight data</button><button data-v="further">Go further</button></div>
+
+<!-- ================= design ================= -->
+<div id="v-design">
+<div class="lab">
+ <div>
+  <div class="stage">
+   <div class="read"><div><b id="rG">&nbsp;</b><span>gravity felt in the crew module</span></div><div><b id="rP">&nbsp;</b><span>gravity felt in the propulsion module</span></div><div><b id="rX">&nbsp;</b><span id="rXl">pull in the tether</span></div></div>
+   <div class="simrow">
+    <div><h2>The ship, seen along its spin axis</h2><canvas id="ship" role="img" aria-label="Two modules joined by a tether, turning about their balance point" style="width:100%;display:block"></canvas></div>
+    <div><h2>Gravity in the crew module against spin</h2><canvas id="gcurve" height="250" role="img" aria-label="Radial acceleration at the crew module against rotation rate" style="width:100%;display:block"></canvas><p id="curvecap" style="margin-top:6px"></p></div>
+   </div>
+  </div>
+  <p class="say" id="say" aria-live="polite">Loading…</p>
+  <div class="views" style="margin-top:8px">
+   <section class="card wide"><h2>Every combination of size and spin</h2><p id="mapcap">Each curve is one level of gravity. A small ship has to spin fast; a large one can turn slowly. Tap to set radius and spin.</p><div class="key" id="mapkey"></div><canvas id="map" height="300" role="img" aria-label="Crew module radius against rotation rate, with curves of equal gravity and the four flown designs"></canvas></section>
+  </div>
+ </div>
+ <div class="ctl">
+  <fieldset><legend>Size</legend><div class="seg" id="mode"><button data-v="model">Classroom model</button><button data-v="ship">Full-size ship</button></div></fieldset>
+  <div><label class="lbl" for="rpm">Rotation rate <output id="rpmo"></output></label><input type="range" id="rpm" min="0" max="600" step="1"></div>
+  <div><label class="lbl" for="rc">Crew arm length <output id="rco"></output></label><input type="range" id="rc" min="0" max="1000" step="1"></div>
+  <div><label class="lbl" for="ratio">Mass ratio, propulsion ÷ crew <output id="ratioo"></output></label><input type="range" id="ratio" min="10" max="40" step="1"></div>
+  <div id="massbox"><label class="lbl" for="mass">Total mass <output id="masso"></output></label><input type="range" id="mass" min="100" max="1000" step="10"></div>
+  <fieldset id="loadbox"><legend>Load a flown design</legend><div class="ticks" id="load"></div></fieldset>
+  <label class="ck"><input type="checkbox" id="turn">Show the ship turning</label>
+ </div>
+</div>
+<details id="adv"><summary>The physics, and the rules of the challenge</summary>
+<div class="notes" style="padding-bottom:14px">
+ <p><b>The one formula.</b> Anything moving in a circle is being pulled toward the center. The size of that pull, as an acceleration, is (rotation rate)² × radius, with the rotation rate in radians per second. To a crew member standing on the outer floor it feels like gravity.</p>
+ <p><b>The balance point.</b> Two modules on a tether turn about their shared center of mass. The heavier module sits closer to it. If the propulsion module has twice the mass of the crew module, it sits half as far out and feels half the gravity.</p>
+ <p><b>The challenge rules.</b> Reach between 0.15 and 0.50 g at the crew module, spin no faster than 40 turns a minute, and keep the model in balance about its center of mass. The Moon is 0.17 g and Mars 0.38 g.</p>
+ <p><b>Full-size ships.</b> People notice fast spins. A common design guideline keeps the rate at or below about 2 turns a minute for comfort, and studies suggest people can adapt to a few more. That limit is why real designs use long tethers or large wheels.</p>
+</div></details>
+</div>
+
+<!-- ================= teams ================= -->
+<div id="v-teams" hidden>
+ <div class="teams" id="teamcards"></div>
+ <p class="sub" style="margin-top:14px">All four models used the same hand-held ring at the balance point and were spun by hand. No motors were flown. Portraits: Steve Boxall.</p>
+</div>
+
+<!-- ================= flight ================= -->
+<div id="v-flight" hidden>
+ <div class="big3"><div><b>0.20 g</b><span>Dustin Perez's target, and what his model's sensor read through its steadiest three seconds in parabola 8</span></div><div><b>hand-spun</b><span>every model was spun by hand in about 22 seconds of zero g, so the spin rate varied from one try to the next</span></div><div><b>spin × 1.2 = gravity × 1.44</b><span>gravity grows with the square of the spin, so a small overspin shows up as a large overshoot</span></div></div>
+ <div class="views">
+  <section class="card wide"><h2>Target and achieved</h2><p>The bar is each team's target at the crew module. Each dot is the steadiest three seconds of one parabola in which the model was spun. The spin slowed as each model coasted, so the readings cover a range.</p><div style="overflow-x:auto"><svg class="chart" id="sumc" style="min-width:680px" viewBox="0 0 900 240" role="img" aria-label="Target and measured gravity at the crew module for the four teams"></svg></div></section>
+  <section class="card wide"><h2>Look inside one flight record</h2>
+   <div class="row" style="margin-bottom:8px"><fieldset><legend>Team</legend><div class="seg" id="fteam"><button data-v="perez">Perez</button><button data-v="stamas">Stamas</button><button data-v="lopez">Lopez</button><button data-v="meschkat">Meschkat</button></div></fieldset></div>
+   <div id="fdata"><div class="ticks" id="fpars" style="margin-bottom:8px"></div><div class="key"><span><i style="background:var(--heat)"></i>sensor in the crew module, along the tether</span><span><i style="background:var(--water)"></i>target</span><span><i style="background:var(--mut)"></i>aircraft</span></div><canvas id="fch" height="300" role="img" aria-label="Acceleration at the crew module during the selected parabola"></canvas><p class="say" id="fsay" aria-live="polite" style="min-height:3em"></p>
+    <div id="fvid" hidden><h2 style="margin-top:8px">Riding on the model, parabola 11</h2><p>A camera fixed to Domina Stamas's model. The cabin sweeps past as the model turns.</p><div class="vidw"><video id="vid" controls muted playsinline preload="metadata"></video></div></div></div>
+   <div id="fother" hidden></div>
+  </section>
+ </div>
+ <section class="card" style="margin-top:14px"><h2>What the flight data can and cannot say</h2><div class="notes" style="margin-top:6px">
+  <p><b>Can say.</b> The idea works. With gravity gone, a spinning two-module model produces a steady pull at the crew module, along the tether, and almost none in other directions.</p>
+  <p><b>Can say.</b> The size of the pull follows spin squared times radius. The spin rate that each reading implies is close to what the designs called for, or faster where the model was spun harder.</p>
+  <p><b>Cannot say.</b> How steady each design would be with a motor. A hand start adds wobble, and in several parabolas the model was still being handled when the sensor was recording.</p>
+  <p><b>What to doubt.</b> The sensor reads only up to 2 g and takes six or seven readings a second, so sharp jolts are clipped or missed. Each record was lined up with the aircraft's own acceleration record to find the zero-g periods.</p></div></section>
+</div>
+
+<!-- ================= further ================= -->
+<div id="v-further" hidden>
+ <div class="views">
+  <section class="card"><h2>Drop a ball in a spinning ship</h2><p>In a spinning ship a dropped ball does not land at your feet. It lands a little behind the spin. Watch from inside the crew module.</p><canvas id="cor" height="260" role="img" aria-label="Path of a dropped ball as seen inside the spinning crew module"></canvas>
+   <div class="ctl" style="margin-top:8px"><div><label class="lbl" for="cR">Distance of the floor from the spin axis <output id="cRo"></output></label><input type="range" id="cR" min="0" max="1000"></div><div><label class="lbl" for="cH">Drop height <output id="cHo"></output></label><input type="range" id="cH" min="50" max="200" step="5"></div></div>
+   <p class="say" id="csay" style="min-height:3em"></p></section>
+  <section class="card"><h2>Questions to explore</h2><ol>
+   <li>In the designer, find three different ships that all give Mars gravity. What do they have in common?</li>
+   <li>Your head is closer to the spin axis than your feet. In a ship with a 10 m radius, how much lighter is your head? At 200 m?</li>
+   <li>Change the drop height and the ship's size above. Does the rotation rate matter to where the ball lands? Why might that be?</li>
+   <li>Pamela Lopez's model was spun at 60 turns a minute and slowed to 30 in about eight seconds. What was slowing it down? Would it slow in space?</li>
+   <li>Let out more tether while a ship is spinning and it turns more slowly, as a skater does with arms out. What happens to the gravity?</li>
+   <li>Scale one of the four models up 30 times. What spin gives Mars gravity now? Is it slow enough for comfort?</li></ol></section>
+  <section class="card"><h2>Measure it on a table</h2><ol><li>Tape a phone or a Databot to a lazy Susan or turntable, a measured distance from the center.</li><li>Start an accelerometer app and spin steadily.</li><li>Count the turns in 10 seconds.</li><li>Read the sideways acceleration, in g.</li><li>Enter your numbers at the right and compare with the formula.</li></ol></section>
+  <section class="card"><h2>Your measurements</h2><p class="eg" id="eg" hidden>These two rows are example numbers, not measurements. Replace them with your own.</p><div class="rows" id="rows"></div><div class="bar"><button id="addrow">Add a spin</button><button id="clearrows">Clear all</button></div></section>
+  <section class="card"><h2>Measured against predicted</h2><p>Each dot is one of your spins. Dots on the line agree with the formula.</p><svg class="chart" id="pm" viewBox="0 0 520 320" role="img" aria-label="Your measured acceleration against the predicted acceleration"></svg></section>
+  <section class="card"><h2>Your spins, worked out</h2><div class="tw"><table id="ttab"></table></div></section>
+ </div>
+</div>
+
+<p class="sub" style="margin-top:22px">Project Hail Mary Challenge designs by the classes of Dustin Perez (Robert Crippen Elementary), Pamela Lopez (Club Constelación Quetzal), Domina Stamas (Westlake Charter High School) and Claire Meschkat (Open Door Christian School). Flown with Space for Teachers on Novespace flight 482, 20 November 2026. Model and analysis: Carthage College Space Sciences.</p>
+</main>
+<script src="lab.js"></script>
+</body>
+</html>
