@@ -105,6 +105,22 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
   <div class="views" style="margin-top:8px">
    <section class="card"><h2>When does a core open?</h2><p>Above the line, the middle of the floor is dry. Dots are the nine combinations flown: filled where the film shows a core. Tap to set spin and gravity.</p><canvas id="map" height="270" role="img" aria-label="Spin rate against gravity, with the line above which a core opens and the flight points"></canvas></section>
    <section class="card"><h2>How wide is the core?</h2><p>Core radius on the floor against gravity at this spin. The dot is the setting now.</p><canvas id="rg" height="270" role="img" aria-label="Core radius against gravity at the current spin rate"></canvas></section>
+   <section class="card wide"><h2>Rotation as a phase separator</h2>
+    <p>The dish held four materials of different density: air, ten polystyrene foam beads (2 to 3 mm), 40 mL of vegetable oil and 40 mL of water-based rheoscopic fluid.</p>
+    <p style="margin-top:8px">A rotating liquid presses outward, so pressure rises from the axis to the wall. Material less dense than its surroundings is pushed toward the axis, and denser material moves toward the wall, as a bubble rises and a stone sinks under gravity. The force on a particle of volume V is (ρ<sub>particle</sub> − ρ<sub>liquid</sub>) V ω²r.</p>
+    <svg viewBox="0 0 640 118" role="img" aria-label="Expected order of the materials in zero g from the axis to the wall: air, foam beads, oil, rheoscopic fluid" style="width:100%;max-width:640px;display:block;margin:12px 0 4px;font:600 13px var(--disp)">
+     <text x="20" y="14" fill="var(--mut)">axis</text><text x="620" y="14" text-anchor="end" fill="var(--mut)">wall</text>
+     <rect x="20" y="22" width="312" height="52" fill="var(--stage)" stroke="var(--line)"/><rect x="332" y="22" width="168" height="52" fill="#d9a83a"/><rect x="500" y="22" width="120" height="52" fill="#3fa7a3"/>
+     <circle cx="341" cy="36" r="7" fill="#f4b6d2" stroke="#b0527e"/><circle cx="341" cy="60" r="7" fill="#f4b6d2" stroke="#b0527e"/>
+     <text x="176" y="53" text-anchor="middle" fill="var(--ink)">air</text><text x="424" y="53" text-anchor="middle" fill="#2a1c00">oil</text><text x="560" y="53" text-anchor="middle" fill="#04201f">fluid</text>
+     <text x="341" y="94" text-anchor="middle" fill="var(--ink)">beads</text><text x="20" y="112" fill="var(--mut)" style="font-weight:400">least dense</text><text x="620" y="112" text-anchor="end" fill="var(--mut)" style="font-weight:400">most dense</text>
+    </svg>
+    <p>Expected order in zero g. Radii are calculated for the flight dish with equal volumes of oil and fluid; the boundary between oil and fluid was not measured.</p>
+    <div class="notes" style="margin-top:10px">
+     <p><b>Shown in the flight film.</b> Air collects in a core on the axis in zero g at all three spin rates, including 94 rpm, where no core forms at 1 g. A gold ring borders the core; it is taken to be the oil, lying inside the rheoscopic fluid. At 94 rpm the beads move from the wall toward the core when gravity is removed and return to the wall when gravity returns. At 325 rpm the beads stay near the inner edge of the liquid at every gravity level.</p>
+     <p><b>Not explained by rotation.</b> Under gravity at 94 rpm the beads sit at the wall. Gravity is stronger than the rotation there (ω²r is 0.4 g at the wall), the beads float on the surface, and their radial position is likely set by surface tension at the wall.</p>
+     <p><b>Predicted, not flown.</b> Solids denser than the liquid, such as most cells, move toward the wall. Size sets the rate: the foam beads respond in about a second, while a cell 10 µm across and slightly denser than water would drift about 1 µm/s at 94 rpm (Stokes drag) and take hours to cross the dish.</p>
+    </div></section>
   </div>
  </div>
  <div class="ctl">
@@ -120,7 +136,7 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
  <p><b>One number is fitted.</b> The dish's inside height was not recorded, so it is set to 22 mm, the value that best matches the filmed core at 325 rpm. That fixes the air in the dish at about 31 mL.</p>
  <p><b>What it gets right.</b> At 325 rpm the filmed core radius was 16.5 mm at 1 g and 11.7 mm at 1.8 g; the model gives 16.0 and 10.4. At 94 rpm the calculated core opens once gravity falls below 0.20 g, and in the film it opens as gravity passes about 0.2 g.</p>
  <p><b>What it gets wrong.</b> In zero g at 94 rpm the filmed core is 15 mm in radius against the model's 21 mm. Surface tension, which is left out of the model, most likely holds liquid on the floor and lid when the spin is this gentle. At 597 rpm the filmed core is about 10% to 20% wider than the model's.</p>
- <p><b>What is left out.</b> The dish held rheoscopic fluid, vegetable oil and foam beads. In the model they are treated as one liquid that has had time to spin up; in the film the core follows gravity with a delay of a second or two. The pink beads in the drawings are placed as in the flight film: at the wall under gravity at low spin, where the liquid surface meets the lid at higher spin, and just outside the core in zero g. One bead stays near the axis.</p>
+ <p><b>What is left out.</b> The dish held 40 mL of rheoscopic fluid, 40 mL of vegetable oil and ten polystyrene foam beads. In the model they are treated as one liquid that has had time to spin up; in the film the core follows gravity with a delay of a second or two. The pink beads in the drawings are placed as in the flight film: at the wall under gravity at low spin, where the liquid surface meets the lid at higher spin, and just outside the core in zero g. One bead stays near the axis.</p>
 </div></details>
 </div>
 
