@@ -20,12 +20,17 @@ const rbmm = (rpm, g, vol) => { const o = shp(rpm, g, vol); return o.kind === 'a
 /* ---------- drawing the dish ---------- */
 const TEAL = [[20, 26, 44], [22, 122, 128], [53, 183, 176], [150, 228, 220]];
 function teal(t) { t = clamp(t, 0, 1); if (t <= 0) return 'rgb(' + TEAL[0].join(',') + ')'; const a = t < 0.5 ? TEAL[1] : TEAL[2], b = t < 0.5 ? TEAL[2] : TEAL[3], u = t < 0.5 ? t * 2 : t * 2 - 1; return 'rgb(' + [0, 1, 2].map(k => Math.round(lerp(a[k], b[k], u))).join(',') + ')'; }
+const BEAD = {};
 function drawTop(id, o, a) {
   const cv = $(id), w = cv.clientWidth; if (!w) return; const [x] = ctx(id, w), c = w / 2, Rp = w * 0.40;
   x.fillStyle = '#2a50c8'; x.beginPath(); x.arc(c, c, Rp * 1.2, 0, 7); x.fill(); x.fillRect(c - Rp * 0.08, 0, Rp * 0.16, w); x.fillRect(0, c - Rp * 0.08, w, Rp * 0.16); x.fillStyle = '#e8bf2e'; x.beginPath(); x.arc(c, c, Rp * 1.13, 0, 7); x.fill(); x.fillStyle = '#9fb4b6'; x.beginPath(); x.arc(c, c, Rp * 1.04, 0, 7); x.fill();
   const n = 70; for (let i = n; i >= 1; i--) { const r = i / n, d = o.kind === 'adrift' ? 0.45 : SD.height(o, (r - 0.5 / n) * o.R) / o.H; x.fillStyle = teal(d <= 0 ? 0 : 0.25 + 0.75 * d); x.beginPath(); x.arc(c, c, r * Rp, 0, 7); x.fill(); }
   if (o.rb > 0 && o.kind !== 'adrift') { x.strokeStyle = 'rgba(214,160,60,.85)'; x.lineWidth = Math.max(2, Rp * 0.025); x.beginPath(); x.arc(c, c, o.rb / o.R * Rp, 0, 7); x.stroke(); }
-  x.fillStyle = '#f4b6d2'; for (let i = 0; i < 7; i++) { const rr = (o.rb > 0 ? Math.min(0.92, o.rb / o.R + 0.1 + (i % 3) * 0.05) : 0.5 + (i % 3) * 0.14) * Rp, th = a + i * 0.9 + (i % 2) * 0.3; x.beginPath(); x.arc(c + rr * Math.cos(th), c + rr * Math.sin(th), Math.max(2, Rp * 0.028), 0, 7); x.fill(); }
+  /* foam beads, placed as in the flight film: at the highest part of the liquid surface (the wall, or where the surface meets the lid) under gravity, just outside the core in zero g; one bead stays near the axis */
+  const tgt = o.kind === 'adrift' ? 0.5 : o.kind === 'cyl' ? Math.min(0.93, o.rb / o.R + 0.18) : o.kind === 'par' ? Math.max(Math.min(0.93, o.rt / o.R), Math.min(0.93, o.rb / o.R + 0.08)) : 0.93, now = performance.now(), B = BEAD[id] || (BEAD[id] = { r: tgt, t: now });
+  B.r += (tgt - B.r) * (1 - Math.exp(-Math.min(0.2, (now - B.t) / 1000) / 0.8)); B.t = now; if (Math.abs(tgt - B.r) > 0.002) { dirty = true; rdirty = true; } else B.r = tgt;
+  x.fillStyle = '#f4b6d2'; const br = Math.max(2, Rp * 0.028); for (let i = 0; i < 9; i++) { const rr = (B.r - (i % 3 === 1 ? 0.035 : 0)) * Rp, th = a + Math.floor(i / 3) * 2.094 + (i % 3 - 1) * 0.085 / Math.max(0.3, B.r); x.beginPath(); x.arc(c + rr * Math.cos(th), c + rr * Math.sin(th), br, 0, 7); x.fill(); }
+  if (o.kind !== 'adrift') { const rc = (o.kind === 'cyl' ? 0.12 : 0.07) * Rp, th = a * 1.6 + 1 + (id === 'rtop' ? RT * 1.5 : 0); x.beginPath(); x.arc(c + rc * Math.cos(th), c + rc * Math.sin(th), br, 0, 7); x.fill(); }
   x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; x.beginPath(); x.arc(c, c, Rp, 0, 7); x.stroke();
   if (o.kind === 'adrift') { x.fillStyle = '#fff'; x.font = '600 13px ' + css('--disp'); x.textAlign = 'center'; x.fillText('no spin, no gravity', c, c - 4); x.fillText('nothing sets the shape', c, c + 14); }
 }

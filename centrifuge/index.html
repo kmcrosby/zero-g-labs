@@ -116,11 +116,11 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
 </div>
 <details id="adv"><summary>How this model works, and how far to trust it</summary>
 <div class="notes" style="padding-bottom:14px">
- <p><b>What is solved.</b> In steady spin the liquid surface is a bowl shape, a paraboloid, whose steepness is set by spin squared divided by gravity. The model finds the bowl that holds exactly the liquid in the dish, cut off by the floor and the lid. With no gravity the bowl becomes a straight-sided hole.</p>
+ <p><b>What is solved.</b> In steady spin the liquid surface is a bowl shape, a paraboloid, whose steepness is set by spin squared divided by gravity. The calculation selects the bowl-shaped surface that holds exactly the liquid in the dish, cut off by the floor and the lid. With no gravity the bowl becomes a straight-sided hole.</p>
  <p><b>One number is fitted.</b> The dish's inside height was not recorded, so it is set to 22 mm, the value that best matches the filmed core at 325 rpm. That fixes the air in the dish at about 31 mL.</p>
- <p><b>What it gets right.</b> At 325 rpm the filmed core radius was 16.5 mm at 1 g and 11.7 mm at 1.8 g; the model gives 16.0 and 10.4. At 94 rpm the model says a core opens once gravity falls below 0.20 g, and in the film it opens as gravity passes about 0.2 g.</p>
- <p><b>What it gets wrong.</b> In zero g at 94 rpm the filmed core is 15 mm in radius against the model's 21 mm. Surface tension, which the model leaves out, most likely holds liquid on the floor and lid when the spin is this gentle. At 597 rpm the filmed core is about 10% to 20% wider than the model's.</p>
- <p><b>What is left out.</b> The dish held rheoscopic fluid, vegetable oil and foam beads. The model treats them as one liquid. It also assumes the liquid has had time to spin up; in the film the core follows gravity with a delay of a second or two.</p>
+ <p><b>What it gets right.</b> At 325 rpm the filmed core radius was 16.5 mm at 1 g and 11.7 mm at 1.8 g; the model gives 16.0 and 10.4. At 94 rpm the calculated core opens once gravity falls below 0.20 g, and in the film it opens as gravity passes about 0.2 g.</p>
+ <p><b>What it gets wrong.</b> In zero g at 94 rpm the filmed core is 15 mm in radius against the model's 21 mm. Surface tension, which is left out of the model, most likely holds liquid on the floor and lid when the spin is this gentle. At 597 rpm the filmed core is about 10% to 20% wider than the model's.</p>
+ <p><b>What is left out.</b> The dish held rheoscopic fluid, vegetable oil and foam beads. In the model they are treated as one liquid that has had time to spin up; in the film the core follows gravity with a delay of a second or two. The pink beads in the drawings are placed as in the flight film: at the wall under gravity at low spin, where the liquid surface meets the lid at higher spin, and just outside the core in zero g. One bead stays near the axis.</p>
 </div></details>
 </div>
 
@@ -131,7 +131,7 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
   <div>
    <div class="duo">
     <div class="pane"><h2>On the aircraft</h2><div class="film"><video id="vid" muted playsinline preload="metadata"></video><canvas id="ov" width="384" height="384" aria-hidden="true" style="cursor:default"></canvas></div><p>The camera rides on the turntable, so the dish looks still and the cabin sweeps past.</p></div>
-    <div class="pane"><h2>In the model</h2><canvas id="rtop" role="img" aria-label="Model dish seen from above, driven by the gravity measured in flight" style="width:100%;display:block"></canvas><p>The model at the same spin, fed the gravity the aircraft recorded.</p></div>
+    <div class="pane"><h2>In the model</h2><canvas id="rtop" role="img" aria-label="Calculated dish seen from above, using the gravity measured in flight" style="width:100%;display:block"></canvas><p>The calculated liquid shape at the same spin rate, using the gravity level measured on the aircraft at each moment. Bead positions follow the flight film.</p></div>
    </div>
    <canvas id="rcut" role="img" aria-label="Model dish cut through the middle" style="width:100%;max-width:640px;display:block;margin-top:10px"></canvas>
    <div class="flow"><button id="rplay">Play</button><input type="range" id="rt" min="0" max="1000" value="0" aria-label="Time in the clip"><select id="rspeed" aria-label="Replay speed"><option value="1">Real time</option><option value="2">2× faster</option></select></div>
@@ -144,7 +144,7 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
     <p><b>Timing.</b> Film and accelerometer are lined up to about half a second.</p>
     <p><b>Spin rate.</b> No spin rate was logged. It was recovered from how fast the cabin sweeps past the camera: about 94, 325 and 597 rpm.</p>
     <p><b>What agrees.</b> At 94 rpm the core opens only when gravity is nearly gone and closes when it returns. At 325 rpm the core is there all along and shrinks in the pull-up, by the amount the model predicts.</p>
-    <p><b>What does not.</b> In zero g the filmed core is narrower than the model's, most of all at 94 rpm. The model also reacts at once, while the real liquid takes a second or two.</p>
+    <p><b>What does not.</b> In zero g the filmed core is narrower than the model's, most of all at 94 rpm. The calculated shape changes at once, while the real liquid takes a second or two.</p>
     <p><b>What to doubt.</b> Film radii are scaled to the dish wall, whose position in the picture is known to a few percent.</p></div></section>
   </div>
  </div>
@@ -162,7 +162,7 @@ ol{margin:0;padding-left:1.2em;max-width:70ch;font-size:.94rem}li{margin:5px 0}
   <p><b>Can say.</b> Gravity works against the spin. The same 94 rpm that leaves the dish full at 1 g opens a core 30 mm wide in zero g.</p>
   <p><b>Can say.</b> At 1 g the slowest spin for a core lies between 94 and 325 rpm. A simple model that fits the 325 rpm film puts it near 210 rpm.</p>
   <p><b>Cannot say.</b> The slowest spin that works in zero g. It is at or below 94 rpm, the gentlest setting flown. Surface tension will set a floor somewhere below that.</p>
-  <p><b>Cannot say.</b> How well real cells would separate. The foam beads are lighter than the liquid and move inward, toward the core. Most cells are denser than their liquid and would move outward.</p></div></section>
+  <p><b>Cannot say.</b> How well real cells would separate. The foam beads are lighter than the liquid. In the film they sit at the wall under gravity at 94 rpm and move inward, toward the core, in zero g. Most cells are denser than their liquid and would move outward.</p></div></section>
 </div>
 
 <!-- ================= try ================= -->
